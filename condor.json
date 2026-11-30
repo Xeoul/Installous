@@ -7,12 +7,12 @@
     "name": "SPX",
     "strikeStep": 5,
     "expiryDays": 1,
-    "riskPct": 0.2,
+    "riskPct": 0.3,
     "brakeDrawdown": 0.25,
-    "brakeRiskPct": 0.1,
+    "brakeRiskPct": 0.15,
     "evenMoney": false,
     "shortDelta": 0.07,
-    "width": 15,
+    "width": 30,
     "levels": [
       1
     ],
@@ -468,7 +468,7 @@
     }
   ],
   "note": null,
-  "updatedAt": "2026-11-30T21:50:00.775Z",
+  "updatedAt": "2026-11-30T22:22:06.975Z",
   "level": 0,
   "settling": null,
   "resimulated": {
