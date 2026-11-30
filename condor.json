@@ -7,12 +7,12 @@
     "name": "SPX",
     "strikeStep": 5,
     "expiryDays": 1,
-    "riskPct": 0.2,
+    "riskPct": 0.3,
     "brakeDrawdown": 0.25,
-    "brakeRiskPct": 0.1,
+    "brakeRiskPct": 0.15,
     "evenMoney": false,
     "shortDelta": 0.07,
-    "width": 15,
+    "width": 30,
     "levels": [
       1
     ],
@@ -26,7 +26,7 @@
     "maxDayMove": 0.015,
     "skipNews": true
   },
-  "equity": 26520.45,
+  "equity": 32349.64,
   "streak": 0,
   "bust": null,
   "open": null,
@@ -36,342 +36,342 @@
       "expiry": "2026-11-19",
       "openedAt": "2026-11-18T21:06:00.000Z",
       "spot": 7323.63,
-      "putLong": 7140,
+      "putLong": 7125,
       "putShort": 7155,
       "callShort": 7495,
-      "callLong": 7510,
-      "credit": 1.7422,
+      "callLong": 7525,
+      "credit": 3.0855,
       "contracts": 3,
       "level": 0,
       "streak": 1,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7175.83,
-      "pnl": 522.18,
-      "equityAfter": 26520.45
+      "pnl": 925.17,
+      "equityAfter": 32349.64
     },
     {
       "date": "2026-11-13",
       "expiry": "2026-11-16",
       "openedAt": "2026-11-13T21:06:00.000Z",
       "spot": 7561.67,
-      "putLong": 7410,
+      "putLong": 7395,
       "putShort": 7425,
       "callShort": 7700,
-      "callLong": 7715,
-      "credit": 1.7072,
-      "contracts": 4,
+      "callLong": 7730,
+      "credit": 2.9392,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7416.59,
-      "pnl": -2681.76,
-      "equityAfter": 25998.27
+      "pnl": -1641.72,
+      "equityAfter": 31424.47
     },
     {
       "date": "2026-11-12",
       "expiry": "2026-11-13",
       "openedAt": "2026-11-12T21:06:00.000Z",
       "spot": 7592.4,
-      "putLong": 7445,
+      "putLong": 7430,
       "putShort": 7460,
       "callShort": 7730,
-      "callLong": 7745,
-      "credit": 1.654,
-      "contracts": 4,
+      "callLong": 7760,
+      "credit": 2.8336,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7561.67,
-      "pnl": 660.96,
-      "equityAfter": 28680.03
+      "pnl": 849.6,
+      "equityAfter": 33066.19
     },
     {
       "date": "2026-11-11",
       "expiry": "2026-11-12",
       "openedAt": "2026-11-11T21:06:00.000Z",
       "spot": 7619.38,
-      "putLong": 7480,
+      "putLong": 7465,
       "putShort": 7495,
       "callShort": 7745,
-      "callLong": 7760,
-      "credit": 1.7045,
-      "contracts": 4,
+      "callLong": 7775,
+      "credit": 2.8943,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7592.4,
-      "pnl": 681.16,
-      "equityAfter": 28019.07
+      "pnl": 867.81,
+      "equityAfter": 32216.59
     },
     {
       "date": "2026-11-10",
       "expiry": "2026-11-11",
       "openedAt": "2026-11-10T21:06:00.000Z",
       "spot": 7520.93,
-      "putLong": 7370,
+      "putLong": 7355,
       "putShort": 7385,
       "callShort": 7660,
-      "callLong": 7675,
-      "credit": 1.723,
-      "contracts": 4,
+      "callLong": 7690,
+      "credit": 2.9683,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7619.38,
-      "pnl": 688.56,
-      "equityAfter": 27337.91
+      "pnl": 890.01,
+      "equityAfter": 31348.78
     },
     {
       "date": "2026-11-03",
       "expiry": "2026-11-04",
       "openedAt": "2026-11-03T21:06:00.000Z",
       "spot": 7568.92,
-      "putLong": 7405,
+      "putLong": 7390,
       "putShort": 7420,
       "callShort": 7720,
-      "callLong": 7735,
-      "credit": 1.6767,
+      "callLong": 7750,
+      "credit": 2.9173,
       "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7688.62,
-      "pnl": 502.53,
-      "equityAfter": 26649.35
+      "pnl": 874.71,
+      "equityAfter": 30458.77
     },
     {
       "date": "2026-11-02",
       "expiry": "2026-11-03",
       "openedAt": "2026-11-02T21:06:00.000Z",
       "spot": 7541.4,
-      "putLong": 7380,
+      "putLong": 7365,
       "putShort": 7395,
       "callShort": 7695,
-      "callLong": 7710,
-      "credit": 1.7423,
+      "callLong": 7725,
+      "credit": 3.0386,
       "contracts": 3,
       "level": 0,
       "streak": 1,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7568.92,
-      "pnl": 522.21,
-      "equityAfter": 26146.82
+      "pnl": 911.1,
+      "equityAfter": 29584.06
     },
     {
       "date": "2026-10-29",
       "expiry": "2026-10-30",
       "openedAt": "2026-10-29T21:06:00.000Z",
       "spot": 7720.39,
-      "putLong": 7580,
+      "putLong": 7565,
       "putShort": 7595,
       "callShort": 7850,
-      "callLong": 7865,
-      "credit": 1.5862,
-      "contracts": 4,
+      "callLong": 7880,
+      "credit": 2.6866,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7580.07,
-      "pnl": -5338.16,
-      "equityAfter": 25624.61
+      "pnl": -3673.5,
+      "equityAfter": 28672.96
     },
     {
       "date": "2026-10-28",
       "expiry": "2026-10-29",
       "openedAt": "2026-10-28T21:06:00.000Z",
       "spot": 7743.98,
-      "putLong": 7605,
+      "putLong": 7590,
       "putShort": 7620,
       "callShort": 7870,
-      "callLong": 7885,
-      "credit": 1.6107,
-      "contracts": 4,
+      "callLong": 7900,
+      "credit": 2.7234,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7720.39,
-      "pnl": 643.64,
-      "equityAfter": 30962.77
+      "pnl": 816.54,
+      "equityAfter": 32346.46
     },
     {
       "date": "2026-10-26",
       "expiry": "2026-10-27",
       "openedAt": "2026-10-26T21:06:00.000Z",
       "spot": 7676.77,
-      "putLong": 7530,
+      "putLong": 7515,
       "putShort": 7545,
       "callShort": 7810,
-      "callLong": 7825,
-      "credit": 1.718,
-      "contracts": 4,
+      "callLong": 7840,
+      "credit": 2.9438,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7722.6,
-      "pnl": 686.56,
-      "equityAfter": 30319.13
+      "pnl": 882.66,
+      "equityAfter": 31529.92
     },
     {
       "date": "2026-10-23",
       "expiry": "2026-10-26",
       "openedAt": "2026-10-23T21:06:00.000Z",
       "spot": 7623.68,
-      "putLong": 7470,
+      "putLong": 7455,
       "putShort": 7485,
       "callShort": 7765,
-      "callLong": 7780,
-      "credit": 1.7007,
-      "contracts": 4,
+      "callLong": 7795,
+      "credit": 2.9344,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7676.77,
-      "pnl": 679.64,
-      "equityAfter": 29632.57
+      "pnl": 879.84,
+      "equityAfter": 30647.26
     },
     {
       "date": "2026-10-22",
       "expiry": "2026-10-23",
       "openedAt": "2026-10-22T21:06:00.000Z",
       "spot": 7663.43,
-      "putLong": 7510,
+      "putLong": 7495,
       "putShort": 7525,
       "callShort": 7805,
-      "callLong": 7820,
-      "credit": 1.6116,
-      "contracts": 4,
+      "callLong": 7835,
+      "credit": 2.7705,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7623.68,
-      "pnl": 644,
-      "equityAfter": 28952.93
+      "pnl": 830.67,
+      "equityAfter": 29767.42
     },
     {
       "date": "2026-10-21",
       "expiry": "2026-10-22",
       "openedAt": "2026-10-21T21:06:00.000Z",
       "spot": 7757.17,
-      "putLong": 7620,
+      "putLong": 7605,
       "putShort": 7635,
       "callShort": 7880,
-      "callLong": 7895,
-      "credit": 1.6486,
-      "contracts": 4,
+      "callLong": 7910,
+      "credit": 2.7837,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7663.43,
-      "pnl": 658.8,
-      "equityAfter": 28308.93
+      "pnl": 834.63,
+      "equityAfter": 28936.75
     },
     {
       "date": "2026-10-20",
       "expiry": "2026-10-21",
       "openedAt": "2026-10-20T21:06:00.000Z",
       "spot": 7712.57,
-      "putLong": 7570,
+      "putLong": 7555,
       "putShort": 7585,
       "callShort": 7840,
-      "callLong": 7855,
-      "credit": 1.614,
-      "contracts": 4,
+      "callLong": 7870,
+      "credit": 2.7376,
+      "contracts": 3,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7757.17,
-      "pnl": 644.96,
-      "equityAfter": 27650.13
+      "pnl": 820.8,
+      "equityAfter": 28102.12
     },
     {
       "date": "2026-10-19",
       "expiry": "2026-10-20",
       "openedAt": "2026-10-19T21:06:00.000Z",
       "spot": 7690.73,
-      "putLong": 7545,
+      "putLong": 7530,
       "putShort": 7560,
       "callShort": 7825,
-      "callLong": 7840,
-      "credit": 1.7432,
-      "contracts": 3,
+      "callLong": 7855,
+      "credit": 2.99,
+      "contracts": 2,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7712.57,
-      "pnl": 522.48,
-      "equityAfter": 27005.17
+      "pnl": 597.68,
+      "equityAfter": 27281.32
     },
     {
       "date": "2026-10-16",
       "expiry": "2026-10-19",
       "openedAt": "2026-10-16T21:06:00.000Z",
       "spot": 7659.44,
-      "putLong": 7500,
+      "putLong": 7485,
       "putShort": 7515,
       "callShort": 7805,
-      "callLong": 7820,
-      "credit": 1.6932,
-      "contracts": 3,
+      "callLong": 7835,
+      "credit": 2.9347,
+      "contracts": 2,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7690.73,
-      "pnl": 507.48,
-      "equityAfter": 26482.69
+      "pnl": 586.62,
+      "equityAfter": 26683.64
     },
     {
       "date": "2026-10-15",
       "expiry": "2026-10-16",
       "openedAt": "2026-10-15T21:06:00.000Z",
       "spot": 7744.06,
-      "putLong": 7610,
+      "putLong": 7595,
       "putShort": 7625,
       "callShort": 7865,
-      "callLong": 7880,
-      "credit": 1.6727,
-      "contracts": 3,
+      "callLong": 7895,
+      "credit": 2.8186,
+      "contracts": 2,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7659.44,
-      "pnl": 501.33,
-      "equityAfter": 25975.21
+      "pnl": 563.4,
+      "equityAfter": 26097.02
     },
     {
       "date": "2026-10-14",
       "expiry": "2026-10-15",
       "openedAt": "2026-10-14T21:06:00.000Z",
       "spot": 7718.94,
-      "putLong": 7580,
+      "putLong": 7565,
       "putShort": 7595,
       "callShort": 7845,
-      "callLong": 7860,
-      "credit": 1.5812,
-      "contracts": 3,
+      "callLong": 7875,
+      "credit": 2.6697,
+      "contracts": 2,
       "level": 0,
       "streak": 0,
       "capped": false,
-      "riskPct": 0.2,
+      "riskPct": 0.3,
       "close": 7744.06,
-      "pnl": 473.88,
-      "equityAfter": 25473.88
+      "pnl": 533.62,
+      "equityAfter": 25533.62
     }
   ],
   "history": [
@@ -381,79 +381,79 @@
     },
     {
       "date": "2026-10-15",
-      "equity": 25473.88
+      "equity": 25533.62
     },
     {
       "date": "2026-10-16",
-      "equity": 25975.21
+      "equity": 26097.02
     },
     {
       "date": "2026-10-19",
-      "equity": 26482.69
+      "equity": 26683.64
     },
     {
       "date": "2026-10-20",
-      "equity": 27005.17
+      "equity": 27281.32
     },
     {
       "date": "2026-10-21",
-      "equity": 27650.13
+      "equity": 28102.12
     },
     {
       "date": "2026-10-22",
-      "equity": 28308.93
+      "equity": 28936.75
     },
     {
       "date": "2026-10-23",
-      "equity": 28952.93
+      "equity": 29767.42
     },
     {
       "date": "2026-10-26",
-      "equity": 29632.57
+      "equity": 30647.26
     },
     {
       "date": "2026-10-27",
-      "equity": 30319.13
+      "equity": 31529.92
     },
     {
       "date": "2026-10-29",
-      "equity": 30962.77
+      "equity": 32346.46
     },
     {
       "date": "2026-10-30",
-      "equity": 25624.61
+      "equity": 28672.96
     },
     {
       "date": "2026-11-03",
-      "equity": 26146.82
+      "equity": 29584.06
     },
     {
       "date": "2026-11-04",
-      "equity": 26649.35
+      "equity": 30458.77
     },
     {
       "date": "2026-11-11",
-      "equity": 27337.91
+      "equity": 31348.78
     },
     {
       "date": "2026-11-12",
-      "equity": 28019.07
+      "equity": 32216.59
     },
     {
       "date": "2026-11-13",
-      "equity": 28680.03
+      "equity": 33066.19
     },
     {
       "date": "2026-11-16",
-      "equity": 25998.27
+      "equity": 31424.47
     },
     {
       "date": "2026-11-19",
-      "equity": 26520.45
+      "equity": 32349.64
     }
   ],
   "note": null,
-  "updatedAt": "2026-11-30T11:11:18.879Z",
+  "updatedAt": "2026-11-30T15:58:47.794Z",
   "level": 0,
   "settling": null,
   "resimulated": {
