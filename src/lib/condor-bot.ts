@@ -69,18 +69,19 @@ export const BOT_RULES: BotRules = {
   name: "SPX",
   strikeStep: 5,
   expiryDays: 1,
-  // Each condor risks 20% of the account (10% while it's 25% or more below its
+  // Each condor risks 30% of the account (15% while it's 25% or more below its
   // high), so the account compounds: no martingale ladder.
-  riskPct: 0.2,
+  riskPct: 0.3,
   brakeDrawdown: 0.25,
-  brakeRiskPct: 0.1,
-  // Short strikes at about 7 delta, 15-point wings: the index has to move about
+  brakeRiskPct: 0.15,
+  // Short strikes at about 7 delta, 30-point wings (wider wings mean a bad day
+  // rarely costs the full width, so losses stay smaller): the index has to move about
   // 1.5 standard deviations overnight to lose. Backtest over 10 years (with the
   // skips below): ~96% of trades win, vs ~60% for the old even-money strikes
-  // and 26% live. A win collects ~$50-$175, a full loss costs ~$1,350, per condor.
+  // and 26% live. A win collects ~$200-$300, a full loss costs ~$2,700, per condor.
   evenMoney: false,
   shortDelta: 0.07,
-  width: 15,
+  width: 30,
   levels: [1],
   startCash: 25_000,
   feePerLeg: 0.04,

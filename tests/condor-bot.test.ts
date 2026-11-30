@@ -80,13 +80,13 @@ describe("condorFromChain", () => {
     expect(s.open).toBeNull();
   });
 
-  it("picks SPX strikes on its 5-point grid at about 7 delta, with 15-point wings", () => {
+  it("picks SPX strikes on its 5-point grid at about 7 delta, with 30-point wings", () => {
     const spot = 7703.6;
     const t = 1 / 252;
     const c = condorFromChain(spxChain("2026-10-15", spot), LIVE_RULES)!;
     for (const k of [c.putLong, c.putShort, c.callShort, c.callLong]) expect(k % 5).toBe(0);
-    expect(c.putShort - c.putLong).toBe(15);
-    expect(c.callLong - c.callShort).toBe(15);
+    expect(c.putShort - c.putLong).toBe(30);
+    expect(c.callLong - c.callShort).toBe(30);
     // About a 1.5 standard deviation move (about 110 points at 15% vol) either way to reach a short strike.
     const sd = spot * 0.15 * Math.sqrt(t);
     expect(spot - c.putShort).toBeGreaterThan(1.4 * sd);
@@ -124,7 +124,7 @@ describe("risk sizing", () => {
   });
 
   it("the live rules use risk sizing with the brake and no ladder", () => {
-    expect(LIVE_RULES).toMatchObject({ riskPct: 0.2, brakeDrawdown: 0.25, brakeRiskPct: 0.1, levels: [1] });
+    expect(LIVE_RULES).toMatchObject({ riskPct: 0.3, brakeDrawdown: 0.25, brakeRiskPct: 0.15, width: 30, levels: [1] });
   });
 });
 
