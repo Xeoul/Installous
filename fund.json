@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 212.1
+      "lastPrice": 211.99
     },
     {
       "ticker": "MSFT",
@@ -51,7 +51,7 @@
       "shares": 44.31489280964165,
       "costBasis": 225.6577725,
       "openedAt": "2026-09-29",
-      "lastPrice": 193.5785
+      "lastPrice": 193.56
     },
     {
       "ticker": "TXN",
@@ -67,7 +67,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 161.45
+      "lastPrice": 161.5
     },
     {
       "ticker": "ABBV",
@@ -75,7 +75,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 290.97
+      "lastPrice": 291.1
     },
     {
       "ticker": "LLY",
@@ -83,7 +83,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1394.04
+      "lastPrice": 1394.32
     }
   ],
   "lastRebalance": "2026-11-24",
@@ -295,8 +295,8 @@
     },
     {
       "date": "2026-11-30",
-      "equity": 87199.99,
-      "benchmark": 95754.54
+      "equity": 87203.18,
+      "benchmark": 95918.13
     }
   ],
   "trades": [
@@ -461,5 +461,5 @@
       "reason": "Topped up to equal weight (6.9% → 10%)"
     }
   ],
-  "updatedAt": "2026-11-30T21:06:41.298Z"
+  "updatedAt": "2026-12-01T01:51:26.965Z"
 }
