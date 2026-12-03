@@ -1,5 +1,21 @@
 [
   {
+    "date": "2026-12-03",
+    "at": "2026-12-03 16:06",
+    "short": "No condor today: Jobs report on Fri, Dec 4",
+    "title": "No iron condor today",
+    "message": "Skipped: Jobs report on Fri, Dec 4, while the condor would be open.",
+    "link": "https://xeoul.github.io/Installous/options/"
+  },
+  {
+    "date": "2026-12-03",
+    "at": "2026-12-03 16:06",
+    "short": "Condor won +$699",
+    "title": "Iron condor won +$698.52 (+2.09%)",
+    "message": "SPX closed 7405.98 on Thu, Dec 3 · 3× 7300/7330p · 7500/7530c.\nAccount $34,178.04 · +$9,178.04 (+36.71%) total.",
+    "link": "https://xeoul.github.io/Installous/options/"
+  },
+  {
     "date": "2026-12-02",
     "at": "2026-12-02 16:06",
     "short": "30% risk - 3 contracts",
@@ -461,22 +477,6 @@
     "short": "Condor lost −$272",
     "title": "Iron condor lost −$272.16 (−1.05%)",
     "message": "SPX closed 7757.17 on Wed, Oct 21 · 1× 7675/7680p · 7735/7740c.\nAccount $25,679.88 · +$679.88 (+2.72%) total.",
-    "link": "https://xeoul.github.io/Installous/options/"
-  },
-  {
-    "date": "2026-10-20",
-    "at": "2026-10-20 16:06",
-    "short": "Level 1 - 1 contract",
-    "title": "Iron condor opened · level 1 of 3, 1×",
-    "message": "SPX 7675/7680p · 7735/7740c for $228.00 credit (SPX 7708.99).\nExpires Wed, Oct 21 at the close · win up to $228.00, lose up to $272.00.",
-    "link": "https://xeoul.github.io/Installous/options/"
-  },
-  {
-    "date": "2026-10-20",
-    "at": "2026-10-20 16:06",
-    "short": "Condor won +$203",
-    "title": "Iron condor won +$202.84 (+0.79%)",
-    "message": "SPX closed 7712.57 on Tue, Oct 20 · 1× 7675/7680p · 7715/7720c.\nAccount $25,952.04 · +$952.04 (+3.81%) total.",
     "link": "https://xeoul.github.io/Installous/options/"
   }
 ]

@@ -26,26 +26,30 @@
     "maxDayMove": 0.015,
     "skipNews": true
   },
-  "equity": 33479.52,
+  "equity": 34178.04,
   "streak": 0,
   "bust": null,
-  "open": {
-    "date": "2026-12-02",
-    "expiry": "2026-12-03",
-    "openedAt": "2026-12-02T21:06:00.833Z",
-    "spot": 7413.96,
-    "putLong": 7300,
-    "putShort": 7330,
-    "callShort": 7500,
-    "callLong": 7530,
-    "credit": 2.33,
-    "contracts": 3,
-    "level": 0,
-    "streak": 0,
-    "capped": false,
-    "riskPct": 0.3
-  },
+  "open": null,
   "trades": [
+    {
+      "date": "2026-12-02",
+      "expiry": "2026-12-03",
+      "openedAt": "2026-12-02T21:06:00.833Z",
+      "spot": 7413.96,
+      "putLong": 7300,
+      "putShort": 7330,
+      "callShort": 7500,
+      "callLong": 7530,
+      "credit": 2.33,
+      "contracts": 3,
+      "level": 0,
+      "streak": 0,
+      "capped": false,
+      "riskPct": 0.3,
+      "close": 7405.98,
+      "pnl": 698.52,
+      "equityAfter": 34178.04
+    },
     {
       "date": "2026-12-01",
       "expiry": "2026-12-02",
@@ -511,10 +515,14 @@
     {
       "date": "2026-12-02",
       "equity": 33479.52
+    },
+    {
+      "date": "2026-12-03",
+      "equity": 34178.04
     }
   ],
-  "note": null,
-  "updatedAt": "2026-12-03T17:27:28.312Z",
+  "note": "Skipped: Jobs report on Fri, Dec 4, while the condor would be open.",
+  "updatedAt": "2026-12-03T21:06:01.307Z",
   "level": 0,
   "settling": null,
   "resimulated": {
