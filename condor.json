@@ -29,7 +29,22 @@
   "equity": 34178.04,
   "streak": 0,
   "bust": null,
-  "open": null,
+  "open": {
+    "date": "2026-12-04",
+    "expiry": "2026-12-07",
+    "openedAt": "2026-12-04T21:06:01.179Z",
+    "spot": 7297.56,
+    "putLong": 7130,
+    "putShort": 7160,
+    "callShort": 7440,
+    "callLong": 7470,
+    "credit": 2.105,
+    "contracts": 3,
+    "level": 0,
+    "streak": 0,
+    "capped": false,
+    "riskPct": 0.3
+  },
   "trades": [
     {
       "date": "2026-12-02",
@@ -521,8 +536,8 @@
       "equity": 34178.04
     }
   ],
-  "note": "Skipped: Jobs report on Fri, Dec 4, while the condor would be open.",
-  "updatedAt": "2026-12-04T15:49:02.961Z",
+  "note": null,
+  "updatedAt": "2026-12-04T21:06:01.179Z",
   "level": 0,
   "settling": null,
   "resimulated": {
