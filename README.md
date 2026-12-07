@@ -21,7 +21,7 @@ scoring model, and an AI analyst that knows your portfolio and investor profile.
 
 ## Features
 
-| | |
+| Feature | What it does |
 |---|---|
 | **Dashboard** | Portfolio value, today's change, total gain/loss, your watchlist with 1D sparklines, and the day's top-ranked stocks. |
 | **Top Picks** | Ranks ~40 large-cap US stocks plus your watchlist by the Installous score. Sort by any factor and filter by sector. |
