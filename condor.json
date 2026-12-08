@@ -26,26 +26,30 @@
     "maxDayMove": 0.015,
     "skipNews": true
   },
-  "equity": 34809.06,
+  "equity": 35500.08,
   "streak": 0,
   "bust": null,
-  "open": {
-    "date": "2026-12-07",
-    "expiry": "2026-12-08",
-    "openedAt": "2026-12-07T21:06:01.141Z",
-    "spot": 7216.8,
-    "putLong": 7065,
-    "putShort": 7095,
-    "callShort": 7340,
-    "callLong": 7370,
-    "credit": 2.305,
-    "contracts": 3,
-    "level": 0,
-    "streak": 0,
-    "capped": false,
-    "riskPct": 0.3
-  },
+  "open": null,
   "trades": [
+    {
+      "date": "2026-12-07",
+      "expiry": "2026-12-08",
+      "openedAt": "2026-12-07T21:06:01.141Z",
+      "spot": 7216.8,
+      "putLong": 7065,
+      "putShort": 7095,
+      "callShort": 7340,
+      "callLong": 7370,
+      "credit": 2.305,
+      "contracts": 3,
+      "level": 0,
+      "streak": 0,
+      "capped": false,
+      "riskPct": 0.3,
+      "close": 7257.08,
+      "pnl": 691.02,
+      "equityAfter": 35500.08
+    },
     {
       "date": "2026-12-04",
       "expiry": "2026-12-07",
@@ -557,10 +561,14 @@
     {
       "date": "2026-12-07",
       "equity": 34809.06
+    },
+    {
+      "date": "2026-12-08",
+      "equity": 35500.08
     }
   ],
-  "note": null,
-  "updatedAt": "2026-12-08T20:26:35.095Z",
+  "note": "Skipped: FOMC on Wed, Dec 9, while the condor would be open.",
+  "updatedAt": "2026-12-08T21:06:00.827Z",
   "level": 0,
   "settling": null,
   "resimulated": {
