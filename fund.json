@@ -11,7 +11,7 @@
       "shares": 12.006310994154425,
       "costBasis": 970.4534633967038,
       "openedAt": "2026-09-29",
-      "lastPrice": 665.0546
+      "lastPrice": 665.15
     },
     {
       "ticker": "NVDA",
@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 212.44
+      "lastPrice": 212.45
     },
     {
       "ticker": "MSFT",
@@ -59,7 +59,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 162.73
+      "lastPrice": 162.74
     },
     {
       "ticker": "ABBV",
@@ -67,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 290.74
+      "lastPrice": 290.91
     },
     {
       "ticker": "LLY",
@@ -75,7 +75,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1423.28
+      "lastPrice": 1424.1
     },
     {
       "ticker": "DIS",
@@ -325,8 +325,8 @@
     },
     {
       "date": "2026-12-08",
-      "equity": 85574.3,
-      "benchmark": 94799.18
+      "equity": 85586.27,
+      "benchmark": 94797.87
     }
   ],
   "trades": [
@@ -511,5 +511,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-08T21:07:04.762Z"
+  "updatedAt": "2026-12-08T23:29:30.537Z"
 }
