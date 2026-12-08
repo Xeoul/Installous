@@ -11,7 +11,7 @@
       "shares": 12.006310994154425,
       "costBasis": 970.4534633967038,
       "openedAt": "2026-09-29",
-      "lastPrice": 678.12
+      "lastPrice": 665.0546
     },
     {
       "ticker": "NVDA",
@@ -19,7 +19,7 @@
       "shares": 43.87621816835217,
       "costBasis": 227.9139,
       "openedAt": "2026-09-29",
-      "lastPrice": 130.87
+      "lastPrice": 129.86
     },
     {
       "ticker": "CVX",
@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 212.02
+      "lastPrice": 212.44
     },
     {
       "ticker": "MSFT",
@@ -35,7 +35,7 @@
       "shares": 19.60227205622904,
       "costBasis": 510.14494499999995,
       "openedAt": "2026-09-29",
-      "lastPrice": 458.57
+      "lastPrice": 476.88
     },
     {
       "ticker": "META",
@@ -43,15 +43,7 @@
       "shares": 13.606047507147597,
       "costBasis": 734.9673,
       "openedAt": "2026-09-29",
-      "lastPrice": 650.6
-    },
-    {
-      "ticker": "CRM",
-      "name": "Salesforce, Inc.",
-      "shares": 44.31489280964165,
-      "costBasis": 225.6577725,
-      "openedAt": "2026-09-29",
-      "lastPrice": 180.21
+      "lastPrice": 660.62
     },
     {
       "ticker": "TXN",
@@ -59,7 +51,7 @@
       "shares": 35.47220250115565,
       "costBasis": 281.91088499999995,
       "openedAt": "2026-09-29",
-      "lastPrice": 274.31
+      "lastPrice": 276.17
     },
     {
       "ticker": "XOM",
@@ -67,7 +59,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 162.15
+      "lastPrice": 162.73
     },
     {
       "ticker": "ABBV",
@@ -75,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 289.37
+      "lastPrice": 290.74
     },
     {
       "ticker": "LLY",
@@ -83,10 +75,18 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1428.54
+      "lastPrice": 1423.28
+    },
+    {
+      "ticker": "DIS",
+      "name": "The Walt Disney Company",
+      "shares": 60.99142638902395,
+      "costBasis": 133.13653499999998,
+      "openedAt": "2026-12-08",
+      "lastPrice": 133.07
     }
   ],
-  "lastRebalance": "2026-12-01",
+  "lastRebalance": "2026-12-08",
   "history": [
     {
       "date": "2026-09-29",
@@ -322,6 +322,11 @@
       "date": "2026-12-07",
       "equity": 85023.8,
       "benchmark": 94376.46
+    },
+    {
+      "date": "2026-12-08",
+      "equity": 85574.3,
+      "benchmark": 94799.18
     }
   ],
   "trades": [
@@ -484,7 +489,27 @@
       "price": 630.39,
       "value": 1651.57,
       "reason": "Topped up to equal weight (6.9% → 10%)"
+    },
+    {
+      "date": "2026-12-08",
+      "ticker": "CRM",
+      "name": "Salesforce, Inc.",
+      "side": "sell",
+      "shares": 44.3149,
+      "price": 183.24,
+      "value": 8120.19,
+      "reason": "Fell to #16 (score 66), outside the top 15"
+    },
+    {
+      "date": "2026-12-08",
+      "ticker": "DIS",
+      "name": "The Walt Disney Company",
+      "side": "buy",
+      "shares": 60.9914,
+      "price": 133.14,
+      "value": 8120.19,
+      "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-08T02:56:56.348Z"
+  "updatedAt": "2026-12-08T21:07:04.762Z"
 }
