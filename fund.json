@@ -19,7 +19,7 @@
       "shares": 43.87621816835217,
       "costBasis": 227.9139,
       "openedAt": "2026-09-29",
-      "lastPrice": 119.178
+      "lastPrice": 119.22
     },
     {
       "ticker": "CVX",
@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 191.49
+      "lastPrice": 191.42
     },
     {
       "ticker": "MSFT",
@@ -59,7 +59,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 146.66
+      "lastPrice": 146.63
     },
     {
       "ticker": "ABBV",
@@ -67,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 280.56
+      "lastPrice": 280.53
     },
     {
       "ticker": "LLY",
@@ -75,7 +75,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1347.17
+      "lastPrice": 1347.48
     },
     {
       "ticker": "DIS",
@@ -83,7 +83,7 @@
       "shares": 60.99142638902395,
       "costBasis": 133.13653499999998,
       "openedAt": "2026-12-08",
-      "lastPrice": 129.71
+      "lastPrice": 129.72
     }
   ],
   "lastRebalance": "2026-12-15",
@@ -350,8 +350,8 @@
     },
     {
       "date": "2026-12-15",
-      "equity": 81521.14,
-      "benchmark": 90129.69
+      "equity": 81519.89,
+      "benchmark": 90113.99
     }
   ],
   "trades": [
@@ -536,5 +536,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-15T21:06:48.916Z"
+  "updatedAt": "2026-12-16T05:53:29.416Z"
 }
