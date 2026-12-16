@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 192.61
+      "lastPrice": 192.81
     },
     {
       "ticker": "MSFT",
@@ -59,7 +59,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 146.68
+      "lastPrice": 146.9
     },
     {
       "ticker": "ABBV",
@@ -67,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 284.64
+      "lastPrice": 284.5
     },
     {
       "ticker": "LLY",
@@ -75,7 +75,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1326.61
+      "lastPrice": 1331.11
     },
     {
       "ticker": "DIS",
@@ -83,7 +83,7 @@
       "shares": 60.99142638902395,
       "costBasis": 133.13653499999998,
       "openedAt": "2026-12-08",
-      "lastPrice": 126.23
+      "lastPrice": 126.24
     }
   ],
   "lastRebalance": "2026-12-15",
@@ -355,8 +355,8 @@
     },
     {
       "date": "2026-12-16",
-      "equity": 83009.81,
-      "benchmark": 91099.45
+      "equity": 83055.43,
+      "benchmark": 91105.99
     }
   ],
   "trades": [
@@ -541,5 +541,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-16T21:07:00.018Z"
+  "updatedAt": "2026-12-16T21:41:47.563Z"
 }
