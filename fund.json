@@ -11,7 +11,7 @@
       "shares": 12.006310994154425,
       "costBasis": 970.4534633967038,
       "openedAt": "2026-09-29",
-      "lastPrice": 837.125
+      "lastPrice": 859.81
     },
     {
       "ticker": "NVDA",
@@ -19,7 +19,7 @@
       "shares": 43.87621816835217,
       "costBasis": 227.9139,
       "openedAt": "2026-09-29",
-      "lastPrice": 137.71
+      "lastPrice": 137.77
     },
     {
       "ticker": "CVX",
@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 196.59
+      "lastPrice": 196.75
     },
     {
       "ticker": "MSFT",
@@ -35,7 +35,7 @@
       "shares": 19.60227205622904,
       "costBasis": 510.14494499999995,
       "openedAt": "2026-09-29",
-      "lastPrice": 441.05
+      "lastPrice": 439.2
     },
     {
       "ticker": "META",
@@ -43,7 +43,7 @@
       "shares": 13.606047507147597,
       "costBasis": 734.9673,
       "openedAt": "2026-09-29",
-      "lastPrice": 707.895
+      "lastPrice": 703.8
     },
     {
       "ticker": "TXN",
@@ -51,7 +51,7 @@
       "shares": 35.47220250115565,
       "costBasis": 281.91088499999995,
       "openedAt": "2026-09-29",
-      "lastPrice": 288.39
+      "lastPrice": 290.88
     },
     {
       "ticker": "XOM",
@@ -59,7 +59,7 @@
       "shares": 61.95569501782505,
       "costBasis": 161.40566249999998,
       "openedAt": "2026-09-29",
-      "lastPrice": 149.84
+      "lastPrice": 150.11
     },
     {
       "ticker": "ABBV",
@@ -67,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 284.02
+      "lastPrice": 285.14
     },
     {
       "ticker": "LLY",
@@ -75,7 +75,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1325.08
+      "lastPrice": 1325.75
     },
     {
       "ticker": "DIS",
@@ -83,7 +83,7 @@
       "shares": 60.99142638902395,
       "costBasis": 133.13653499999998,
       "openedAt": "2026-12-08",
-      "lastPrice": 126.31
+      "lastPrice": 126.39
     }
   ],
   "lastRebalance": "2026-12-15",
@@ -360,8 +360,8 @@
     },
     {
       "date": "2026-12-17",
-      "equity": 85715.84,
-      "benchmark": 93881.77
+      "equity": 86051.28,
+      "benchmark": 94102.94
     }
   ],
   "trades": [
@@ -546,5 +546,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-17T18:23:19.320Z"
+  "updatedAt": "2026-12-17T21:06:45.508Z"
 }
