@@ -26,26 +26,30 @@
     "maxDayMove": 0.015,
     "skipNews": true
   },
-  "equity": 38793.48,
-  "streak": 0,
+  "equity": 27884.84,
+  "streak": 1,
   "bust": null,
-  "open": {
-    "date": "2026-12-16",
-    "expiry": "2026-12-17",
-    "openedAt": "2026-12-16T21:06:00.675Z",
-    "spot": 6980.33,
-    "putLong": 6815,
-    "putShort": 6845,
-    "callShort": 7115,
-    "callLong": 7145,
-    "credit": 2.73,
-    "contracts": 4,
-    "level": 0,
-    "streak": 0,
-    "capped": false,
-    "riskPct": 0.3
-  },
+  "open": null,
   "trades": [
+    {
+      "date": "2026-12-16",
+      "expiry": "2026-12-17",
+      "openedAt": "2026-12-16T21:06:00.675Z",
+      "spot": 6980.33,
+      "putLong": 6815,
+      "putShort": 6845,
+      "callShort": 7115,
+      "callLong": 7145,
+      "credit": 2.73,
+      "contracts": 4,
+      "level": 0,
+      "streak": 0,
+      "capped": false,
+      "riskPct": 0.3,
+      "close": 7196.6,
+      "pnl": -10908.64,
+      "equityAfter": 27884.84
+    },
     {
       "date": "2026-12-15",
       "expiry": "2026-12-16",
@@ -649,10 +653,14 @@
     {
       "date": "2026-12-16",
       "equity": 38793.48
+    },
+    {
+      "date": "2026-12-17",
+      "equity": 27884.84
     }
   ],
-  "note": null,
-  "updatedAt": "2026-12-17T16:52:27.927Z",
+  "note": "Skipped: SPX moved 3.2% today (limit 1.5%), too wild to sell a condor.",
+  "updatedAt": "2026-12-17T21:06:01.028Z",
   "level": 0,
   "settling": null,
   "resimulated": {
