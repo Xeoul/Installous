@@ -660,7 +660,7 @@
     }
   ],
   "note": "Skipped: SPX moved 3.2% today (limit 1.5%), too wild to sell a condor.",
-  "updatedAt": "2026-12-17T21:08:00.292Z",
+  "updatedAt": "2026-12-17T21:10:00.601Z",
   "level": 0,
   "settling": null,
   "resimulated": {
