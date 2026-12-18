@@ -29,7 +29,22 @@
   "equity": 27884.84,
   "streak": 1,
   "bust": null,
-  "open": null,
+  "open": {
+    "date": "2026-12-18",
+    "expiry": "2026-12-21",
+    "openedAt": "2026-12-18T21:06:00.426Z",
+    "spot": 7298.53,
+    "putLong": 7175,
+    "putShort": 7205,
+    "callShort": 7395,
+    "callLong": 7425,
+    "credit": 2.405,
+    "contracts": 1,
+    "level": 0,
+    "streak": 1,
+    "capped": false,
+    "riskPct": 0.15
+  },
   "trades": [
     {
       "date": "2026-12-16",
@@ -659,8 +674,8 @@
       "equity": 27884.84
     }
   ],
-  "note": "Skipped: SPX moved 3.2% today (limit 1.5%), too wild to sell a condor.",
-  "updatedAt": "2026-12-18T20:50:13.509Z",
+  "note": null,
+  "updatedAt": "2026-12-18T21:06:00.426Z",
   "level": 0,
   "settling": null,
   "resimulated": {
