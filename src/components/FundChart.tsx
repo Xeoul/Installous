@@ -2,13 +2,13 @@
 
 import { fmtMonthDay, fmtMonthYear } from "@/lib/dates";
 import { money } from "@/lib/format";
-import { LineChart, type LineSeries } from "./LineChart";
+import { LineChart, type LineSeries, type Row } from "./LineChart";
 
 export type ChartSeries = LineSeries;
 
 /** The fund vs the S&P 500 (dashed and muted, since it's the reference line). */
 export const FUND_SERIES: ChartSeries[] = [
-  { key: "equity", label: "AI Fund", color: "var(--accent)" },
+  { key: "equity", label: "AI Fund", color: "var(--accent)", area: true },
   { key: "benchmark", label: "S&P 500 (SPY)", color: "var(--muted)", dash: "5 4" },
 ];
 
@@ -22,6 +22,8 @@ export function FundChart({
   longRange = false,
   caption = "AI Fund value vs S&P 500 by day",
   fineAxis = false,
+  behind,
+  dotColor,
 }: {
   history: { date: string }[];
   series?: ChartSeries[];
@@ -29,6 +31,8 @@ export function FundChart({
   caption?: string;
   /** Label the value axis in whole dollars, for values that move by less than $1k. */
   fineAxis?: boolean;
+  behind?: string;
+  dotColor?: (row: Row) => string | undefined;
 }) {
   if (history.length < 2) {
     return (
@@ -58,6 +62,8 @@ export function FundChart({
         formatValue={(v) => money(v)}
         yAxisWidth={fineAxis ? 64 : 48}
         caption={caption}
+        behind={behind}
+        dotColor={dotColor}
       />
     </div>
   );

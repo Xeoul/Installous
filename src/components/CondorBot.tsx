@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CondorRange } from "@/components/CondorRange";
 import { OrderTicket, PositionCard, TradeHistory, useNow } from "@/components/CondorLive";
 import { Change } from "@/components/Change";
 import { FundChart } from "@/components/FundChart";
 import { RollingNumber } from "@/components/RollingNumber";
 import { getCondorBot, getSpxDay } from "@/lib/client-data";
 import { botName, botQuoteTicker, peakEquity, riskNow, type BotState, type BotTrade } from "@/lib/condor-bot";
-import { fmtWeekday as fmtDate, nyDate } from "@/lib/dates";
+import { winRange } from "@/lib/condor-range";
+import { fmtMonthDay, fmtWeekday as fmtDate, nyDate } from "@/lib/dates";
 import { signedUsd0 as signed, usd0 } from "@/lib/format";
 import { MarketHours } from "@/lib/live/pricing";
 import { liveBot } from "@/lib/live/valuations";
@@ -16,6 +18,7 @@ import { upcomingNews } from "@/lib/news-days";
 
 const strikes = (t: BotTrade) => `${t.putLong}/${t.putShort}p · ${t.callShort}/${t.callLong}c`;
 const DEFAULT_LEVELS = [1, 3, 6];
+const ACCOUNT_LINE = [{ key: "equity", label: "Bot account", color: "var(--accent)", area: true }];
 
 /** The live paper bot: SPX iron condors held to the next day's close, sized by the level ladder. */
 export function CondorBot() {
@@ -43,6 +46,10 @@ export function CondorBot() {
   const below = bot ? 1 - bot.equity / peakEquity(bot) : 0;
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   const wins = bot?.trades.filter((t) => (t.pnl ?? 0) >= 0).length ?? 0;
+  const last = bot?.trades[0];
+  const worst = Math.min(0, ...(bot?.trades.map((t) => t.pnl ?? 0) ?? []));
+  // Each settled trade's result, by the day it settled, for the dots on the account chart.
+  const results = new Map(bot?.trades.map((t) => [t.expiry, t.pnl ?? 0]));
   // Open condors are marked live from the index's streamed price, like positions in a brokerage app.
   const positions = [bot?.settling, bot?.open].filter((t): t is BotTrade => !!t);
   const ticker = positions.length && r ? botQuoteTicker(r) : null;
@@ -155,19 +162,41 @@ export function CondorBot() {
             />
             )}
             <Tile
-              label="Condors settled"
-              value={String(bot.trades.length)}
+              label="Trades won"
+              value={bot.trades.length ? `${wins} of ${bot.trades.length}` : "None yet"}
               sub={
-                <span className="text-text-2">
-                  {bot.trades.length ? `${Math.round((wins / bot.trades.length) * 100)}% won` : "None settled yet"} ·{" "}
-                  <span className="font-medium text-accent">{showHistory ? "Hide history" : "View history"}</span>
-                </span>
+                <span className="text-text-2">{worst < 0 ? `Biggest loss ${signed(worst)}` : bot.trades.length ? "No losses yet" : "None settled yet"}</span>
               }
-              onClick={() => setShowHistory((v) => !v)}
-              expanded={showHistory}
-              controls="condor-history"
             />
           </div>
+
+          {last && (
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <div className="min-w-0 rounded-xl border border-border p-4">
+                <div className="mb-3 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Last trade</h3>
+                  <span className="text-xs text-text-2">S&amp;P 500 on {fmtMonthDay(last.expiry)}</span>
+                </div>
+                <CondorRange trade={last} rules={r} height={300} />
+                <LastTradeStats trade={last} feePerLeg={r.feePerLeg} />
+              </div>
+              <div className="min-w-0 rounded-xl border border-border p-4">
+                <div className="mb-1 flex items-baseline justify-between gap-2">
+                  <h3 className="text-sm font-semibold">Trade history</h3>
+                  <button
+                    type="button"
+                    onClick={() => setShowHistory((v) => !v)}
+                    aria-expanded={showHistory}
+                    aria-controls="condor-history"
+                    className="text-sm font-medium text-accent"
+                  >
+                    {showHistory ? "Hide details" : `All ${bot.trades.length} in detail`}
+                  </button>
+                </div>
+                <RecentTrades trades={bot.trades.slice(0, 8)} feePerLeg={r.feePerLeg} />
+              </div>
+            </div>
+          )}
 
           {showHistory && <TradeHistory id="condor-history" bot={bot} positions={positions} name={name} />}
 
@@ -187,12 +216,20 @@ export function CondorBot() {
           )}
 
           {bot.history.length >= 2 && (
-            <div className="mt-5">
+            <div className="mt-6">
+              <div className="mb-2 flex items-baseline justify-between gap-2">
+                <h3 className="text-sm font-semibold">Account, trade by trade</h3>
+                <span className="flex gap-3 text-xs text-text-2" aria-hidden>
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-up" />Won</span>
+                  <span><i className="mr-1 inline-block h-2 w-2 rounded-full bg-down" />Lost</span>
+                </span>
+              </div>
               <FundChart
                 history={bot.history}
-                series={[{ key: "equity", label: "Bot account", color: "var(--series-2)" }]}
+                series={ACCOUNT_LINE}
                 caption="Bot account value by day"
                 fineAxis
+                dotColor={(row) => (results.has(row.date) ? (results.get(row.date)! >= 0 ? "var(--up)" : "var(--down)") : undefined)}
               />
             </div>
           )}
@@ -222,43 +259,69 @@ export function CondorBot() {
   );
 }
 
+const points = (x: number) => `${Math.abs(Math.round(x))} pts`;
+const whole = (x: number) => Math.round(x).toLocaleString("en-US");
+
+/** How close the last trade came to losing (or how far past it went), and what it was paid. */
+function LastTradeStats({ trade, feePerLeg }: { trade: BotTrade; feePerLeg: number }) {
+  const { low, high } = winRange(trade, feePerLeg);
+  const close = trade.close ?? trade.spot;
+  const items = [
+    [close <= high ? "Room above" : "Past the top", points(high - close)],
+    [close >= low ? "Room below" : "Past the bottom", points(close - low)],
+    ["Collected", usd0(trade.credit * 100 * trade.contracts)],
+    ["Contracts", String(trade.contracts)],
+  ];
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-y-2 rounded-xl bg-surface-2 py-2.5 text-center sm:grid-cols-4 sm:divide-x sm:divide-border">
+      {items.map(([label, value]) => (
+        <div key={label} className="px-2">
+          <dt className="text-xs text-muted">{label}</dt>
+          <dd className="num text-sm font-semibold">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The newest trades in plain words: where the index closed, and where it had to. */
+function RecentTrades({ trades, feePerLeg }: { trades: BotTrade[]; feePerLeg: number }) {
+  return (
+    <ul className="divide-y divide-border text-sm">
+      {trades.map((t) => {
+        const won = (t.pnl ?? 0) >= 0;
+        const { low, high } = winRange(t, feePerLeg);
+        return (
+          <li key={t.date} className="flex items-center gap-3 py-2.5">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold text-white" style={{ background: won ? "var(--tile-up)" : "var(--tile-down)" }} aria-label={won ? "Won" : "Lost"}>
+              {won ? "+" : "−"}
+            </span>
+            <span className="num w-12 shrink-0">{fmtMonthDay(t.expiry)}</span>
+            <span className="num min-w-0 flex-1 text-xs text-text-2 sm:text-sm">
+              Closed {whole(t.close ?? 0)}, needed {whole(low)} to {whole(high)}
+            </span>
+            <span className={`num shrink-0 font-semibold ${won ? "text-up" : "text-down"}`}>{signed(t.pnl ?? 0)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 interface TileProps {
   label: string;
   value: string;
   sub: React.ReactNode;
-  /** Makes the tile a button that toggles the panel `controls` names. */
-  onClick?: () => void;
-  expanded?: boolean;
-  controls?: string;
 }
 
-function Tile({ label, value, sub, onClick, expanded, controls }: TileProps) {
-  const body = (
-    <>
-      <div className="flex items-center justify-between gap-1 text-xs text-muted">
-        {label}
-        {onClick && (
-          <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} aria-hidden>
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        )}
-      </div>
+function Tile({ label, value, sub }: TileProps) {
+  return (
+    <div className="min-w-0 rounded-xl bg-surface-2 p-3">
+      <div className="text-xs text-muted">{label}</div>
       <div className="num mt-1 truncate text-lg font-semibold sm:text-xl">
         <RollingNumber value={value} />
       </div>
       <div className="mt-0.5 text-xs">{sub}</div>
-    </>
-  );
-  if (!onClick) return <div className="min-w-0 rounded-xl bg-surface-2 p-3">{body}</div>;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-expanded={expanded}
-      aria-controls={controls}
-      className={`min-w-0 rounded-xl bg-surface-2 p-3 text-left ring-accent transition hover:ring-1 focus-visible:outline-none focus-visible:ring-2 ${expanded ? "ring-1" : ""}`}
-    >
-      {body}
-    </button>
+    </div>
   );
 }

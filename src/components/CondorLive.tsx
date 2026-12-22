@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useSpxDay } from "@/components/CondorRange";
 import { RollingNumber } from "@/components/RollingNumber";
-import type { ChartData } from "@/lib/chart";
-import { getSpxDay, lastSpxDay, refreshCondorBot } from "@/lib/client-data";
+import { refreshCondorBot } from "@/lib/client-data";
 import { riskNow, sizeLabel, type BotRules, type BotState, type BotTrade } from "@/lib/condor-bot";
 import { condorValue, impliedVol, markCondor, nyClose, orderPhase, payoff, yearsLeft } from "@/lib/condor-live";
 import { fmtMonthDay, fmtWeekday, nyDate } from "@/lib/dates";
@@ -335,22 +335,6 @@ function Stat({ label, value }: { label: string; value: React.ReactNode }) {
       <dd className="mt-0.5 font-semibold">{value}</dd>
     </div>
   );
-}
-
-/** Today's S&P 500 session, refreshed every few minutes (live ticks fill in between). */
-function useSpxDay(): ChartData | null {
-  const [day, setDay] = useState<ChartData | null>(lastSpxDay);
-  useEffect(() => {
-    let alive = true;
-    const load = () => getSpxDay().then((d) => alive && setDay(d)).catch(() => {});
-    load();
-    const id = setInterval(load, 5 * 60_000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, []);
-  return day;
 }
 
 /** The index through today's session, like a brokerage app's 1D chart: published 5-minute bars, then live ticks. */
