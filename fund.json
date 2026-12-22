@@ -376,7 +376,7 @@
     {
       "date": "2026-12-22",
       "equity": 87115.51,
-      "benchmark": 95348.31
+      "benchmark": 95365.85
     }
   ],
   "trades": [
@@ -561,5 +561,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-22T21:24:24.139Z"
+  "updatedAt": "2026-12-22T23:00:13.160Z"
 }
