@@ -3,16 +3,19 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Change } from "@/components/Change";
-import { OrderTicket, PositionCard, TradeHistory, useNow } from "@/components/CondorLive";
+import { OrderTicket, useNow } from "@/components/CondorLive";
+import { CondorRange, shownTrade, WinStrip } from "@/components/CondorRange";
 import { LineChart } from "@/components/LineChart";
 import { RollingNumber } from "@/components/RollingNumber";
-import { getCondorBot, getFund, getSpxDay } from "@/lib/client-data";
-import { botName, botQuoteTicker, type BotState, type BotTrade } from "@/lib/condor-bot";
+import { tileColor } from "@/components/StockMap";
+import { TickerMark } from "@/components/TickerLogo";
+import { getCondorBot, getFund, getSpxDay, stockHref } from "@/lib/client-data";
+import { botName, botQuoteTicker, type BotState } from "@/lib/condor-bot";
 import { fmtMonthDay } from "@/lib/dates";
-import { money, signedPct, usd0 } from "@/lib/format";
+import { money, signedPct, signedUsd0 } from "@/lib/format";
 import type { FundView } from "@/lib/fund";
 import { MarketHours } from "@/lib/live/pricing";
-import { useLivePrices, useLiveTail } from "@/lib/live/useLivePrice";
+import { useLivePrices } from "@/lib/live/useLivePrice";
 import { liveBot, liveFund, livePortfolio, type LivePrices } from "@/lib/live/valuations";
 import type { PortfolioSnapshot } from "@/lib/portfolio";
 
@@ -47,9 +50,9 @@ function saveView(v: View) {
 const compactDollars = (v: number) => `$${Number((v / 1000).toFixed(2))}k`;
 
 /**
- * The dashboard's headline card: switch between the AI Fund and the Options
- * Lab bot (and your own portfolio, once it has holdings) with an iOS-style
- * segmented control. Remembers the last choice on this device.
+ * The dashboard's headline: the AI Fund and the Options Lab bot side by side
+ * (and your own portfolio, once it has holdings). Phones show one at a time,
+ * picked with an iOS-style segmented control and remembered on this device.
  */
 export function ShowcaseCard({ portfolio }: { portfolio: PortfolioSnapshot | null }) {
   const saved = useSyncExternalStore(subscribeView, savedView, () => null);
@@ -72,16 +75,14 @@ export function ShowcaseCard({ portfolio }: { portfolio: PortfolioSnapshot | nul
     saveView(v);
   };
 
-  // Stream prices for whatever the shown view holds, and re-price it live
-  // (regular-session ticks only, like the watchlist).
-  const tickers =
-    shown === "fund"
-      ? [...(fund?.holdings.map((h) => h.ticker) ?? []), "SPY"]
-      : shown === "options"
-        ? bot && (bot.open || bot.settling)
-          ? [botQuoteTicker(bot.rules)]
-          : []
-        : (portfolio?.holdings.map((h) => h.ticker) ?? []);
+  // Stream prices for everything shown, and re-price it live (regular-session
+  // ticks only, like the watchlist).
+  const tickers = [
+    ...(fund?.holdings.map((h) => h.ticker) ?? []),
+    "SPY",
+    ...(bot && (bot.open || bot.settling) ? [botQuoteTicker(bot.rules)] : []),
+    ...(portfolio?.holdings.map((h) => h.ticker) ?? []),
+  ];
   const ticks = useLivePrices(tickers);
   const prices: LivePrices = {};
   for (const [t, tick] of Object.entries(ticks)) if (tick.marketHours === MarketHours.Regular) prices[t] = tick.price;
@@ -92,17 +93,20 @@ export function ShowcaseCard({ portfolio }: { portfolio: PortfolioSnapshot | nul
     ...(hasPortfolio ? [{ key: "portfolio" as const, label: "My portfolio" }] : []),
   ];
 
+  // One panel at a time on phones; all of them on larger screens.
+  const panel = (v: View, extra = "") =>
+    `min-w-0 flex-col rounded-2xl border border-border bg-surface p-4 sm:p-5 lg:flex ${shown === v ? "flex" : "hidden"} ${extra}`;
+
   return (
-    <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
-      <div role="tablist" aria-label="Showcase" className="flex rounded-[10px] bg-surface-2 p-0.5">
+    <div>
+      <div role="group" aria-label="Show" className="mb-3 flex rounded-xl border border-border bg-surface-2 p-0.5 lg:hidden">
         {tabs.map((t) => (
           <button
             key={t.key}
-            role="tab"
             type="button"
-            aria-selected={shown === t.key}
+            aria-pressed={shown === t.key}
             onClick={() => choose(t.key)}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-[13px] font-semibold transition-colors ${
+            className={`flex-1 rounded-[10px] px-2 py-1.5 text-[13px] font-semibold transition-colors ${
               shown === t.key ? "bg-surface text-text shadow-sm" : "text-text-2"
             }`}
           >
@@ -111,31 +115,42 @@ export function ShowcaseCard({ portfolio }: { portfolio: PortfolioSnapshot | nul
         ))}
       </div>
 
-      <div className="mt-4">
-        {shown === "fund" ? (
+      <div className="grid gap-6 lg:grid-cols-2">
+        <section aria-label="AI Fund" className={panel("fund")}>
           <FundPanel fund={fund} prices={prices} />
-        ) : shown === "options" ? (
-          <BotPanel bot={bot} prices={prices} onUpdate={setBot} />
-        ) : (
-          <PortfolioPanel p={portfolio!} prices={prices} />
+        </section>
+        <section aria-label="Options Lab" className={panel("options")}>
+          <BotPanel bot={bot} prices={prices} />
+        </section>
+        {/* Today's order gets its own row, so the two cards stay the same height. It's empty on days off. */}
+        <div className={`empty:hidden lg:col-span-2 lg:block [&>*]:mb-0 ${shown === "options" ? "" : "hidden"}`}>
+          {bot && <OrderTicket bot={bot} onUpdate={setBot} name={botName(bot.rules)} />}
+        </div>
+        {hasPortfolio && (
+          <section aria-label="My portfolio" className={panel("portfolio", "lg:col-span-2")}>
+            <PortfolioPanel p={portfolio} prices={prices} />
+          </section>
         )}
       </div>
-    </section>
+    </div>
   );
 }
 
-function Headline({ label, value, change, sub, live = false }: { label: string; value: number | null; change: ReactNode; sub?: ReactNode; live?: boolean }) {
+function Headline({ label, value, change, sub, live = false, paper = false }: { label: string; value: number | null; change: ReactNode; sub?: ReactNode; live?: boolean; paper?: boolean }) {
   return (
     <div>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-xs font-medium uppercase tracking-wide text-muted">{label}</div>
-        {live && (
-          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-up" title="Updating with live prices">
-            <span className="live-dot" aria-hidden /> Live
-          </span>
-        )}
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-text-2">{label}</h2>
+        <span className="flex items-center gap-2">
+          {live && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-up" title="Updating with live prices">
+              <span className="live-dot" aria-hidden /> Live
+            </span>
+          )}
+          {paper && <span className="rounded-md border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium text-text-2">Paper money</span>}
+        </span>
       </div>
-      <div className="mt-1 text-[34px] font-semibold leading-tight tracking-tight">
+      <div className="mt-1.5 text-[38px] font-semibold leading-tight tracking-tight">
         {value === null ? <span className="text-muted">…</span> : <RollingNumber value={money(value)} />}
       </div>
       <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -161,7 +176,7 @@ function Stats({ items }: { items: { label: string; value: ReactNode }[] }) {
 
 function More({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link href={href} className="mt-3 flex items-center justify-end gap-1 text-sm font-medium text-accent">
+    <Link href={href} className="ml-auto mt-auto flex items-center gap-1 pt-3 text-sm font-medium text-accent">
       {children}
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden>
         <path d="m9 6 6 6-6 6" />
@@ -170,36 +185,44 @@ function More({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-function MiniChart({ history, series, caption }: { history: { date: string }[]; series: { key: string; label: string; color: string; dash?: string }[]; caption: string }) {
-  if (history.length < 2) return null;
-  return (
-    <div className="mt-3">
-      <LineChart data={history} series={series} formatX={fmtMonthDay} formatY={compactDollars} formatValue={(v) => money(v)} yAxisWidth={52} height={150} caption={caption} />
-    </div>
-  );
-}
+/** The fund's line, and the S&P 500 it's measured against. */
+const FUND_LINES = [
+  { key: "equity", label: "AI Fund", color: "var(--accent)", area: true },
+  { key: "benchmark", label: "S&P 500", color: "var(--muted)", dash: "5 4" },
+];
+
+const CHART_HEIGHT = 220;
 
 function FundPanel({ fund, prices }: { fund: FundView | null; prices: LivePrices }) {
-  if (!fund) return <Headline label="AI Fund · paper money" value={null} change={null} />;
+  if (!fund) return <Headline label="AI Fund" value={null} change={null} paper />;
   const v = liveFund(fund, prices, prices.SPY);
   const ahead = v.returnPercent - v.benchmarkReturnPercent;
+  const history: { date: string }[] = fund.history;
   return (
     <>
       <Headline
-        label="AI Fund · paper money"
+        label="AI Fund"
         value={v.equity}
         change={<Change value={v.returnPercent} />}
         live={v.live}
+        paper
         sub={`since ${fmtMonthDay(fund.startDate)}`}
       />
-      <MiniChart
-        history={fund.history}
-        series={[
-          { key: "equity", label: "AI Fund", color: "var(--accent)" },
-          { key: "benchmark", label: "S&P 500", color: "var(--muted)", dash: "5 4" },
-        ]}
-        caption="AI Fund value vs S&P 500 by day"
-      />
+      {fund.history.length >= 2 && (
+        <div className="mt-3">
+          <LineChart
+            data={history}
+            series={FUND_LINES}
+            behind="benchmark"
+            formatX={fmtMonthDay}
+            formatY={compactDollars}
+            formatValue={(x) => money(x)}
+            yAxisWidth={48}
+            height={CHART_HEIGHT}
+            caption="AI Fund value vs S&P 500 by day"
+          />
+        </div>
+      )}
       <Stats
         items={[
           { label: "S&P 500", value: signedPct(v.benchmarkReturnPercent) },
@@ -207,85 +230,69 @@ function FundPanel({ fund, prices }: { fund: FundView | null; prices: LivePrices
           { label: "Holdings", value: fund.holdings.length },
         ]}
       />
+      {/* What it holds, coloured by each one's return since it was bought. */}
+      <div className="mt-3 flex gap-1">
+        {fund.holdings.map((h) => (
+          <Link
+            key={h.ticker}
+            href={stockHref(h.ticker)}
+            title={`${h.name}: ${signedPct(h.gainPercent)} since bought`}
+            aria-label={`${h.name}, ${signedPct(h.gainPercent)} since bought`}
+            className={`grid h-8 min-w-0 flex-1 place-items-center overflow-hidden rounded-[7px] hover:brightness-110 ${h.gainPercent === null ? "text-text" : "text-white"}`}
+            style={{ background: tileColor(h.gainPercent, 15) }}
+          >
+            <TickerMark ticker={h.ticker} size={17} />
+          </Link>
+        ))}
+      </div>
       <More href="/fund">Holdings &amp; trades</More>
     </>
   );
 }
 
-function BotPanel({ bot, prices, onUpdate }: { bot: BotState | null; prices: LivePrices; onUpdate: (b: BotState) => void }) {
-  // The same live view as the Options Lab: today's order, then each open condor marked live.
-  const positions = [bot?.settling, bot?.open].filter((t): t is BotTrade => !!t);
-  const quote = bot && positions.length ? botQuoteTicker(bot.rules) : null;
-  const tail = useLiveTail(quote, 15_000);
-  const [showHistory, setShowHistory] = useState(false);
-  const now = useNow(5000, quote !== null && prices[quote] !== undefined);
-  if (!bot) return <Headline label="Condor bot · paper money" value={null} change={null} />;
-  const name = botName(bot.rules);
-  const livePrice = quote ? prices[quote] : undefined;
-  // With a condor open, mark it live (bought back now), like the position card below.
-  const v = liveBot(bot, prices[botQuoteTicker(bot.rules)], now);
-  const levels = bot.rules.levels ?? [1, 3, 6];
-  const level = bot.open?.level ?? bot.level ?? 0;
+function BotPanel({ bot, prices }: { bot: BotState | null; prices: LivePrices }) {
+  const price = bot ? prices[botQuoteTicker(bot.rules)] : undefined;
+  const now = useNow(5000, price !== undefined);
+  if (!bot) return <Headline label="Options Lab" value={null} change={null} paper />;
+  // With a condor open, the account is marked live (bought back now).
+  const v = liveBot(bot, price, now);
+  const trade = shownTrade(bot);
   const wins = bot.trades.filter((t) => (t.pnl ?? 0) >= 0).length;
   const last = bot.trades[0];
+  const worst = Math.min(0, ...bot.trades.map((t) => t.pnl ?? 0));
+  const result = (x: number) => <span className={x >= 0 ? "text-up" : "text-down"}>{signedUsd0(x)}</span>;
   return (
     <>
       <Headline
-        label={`${name} condor bot · paper money`}
+        label="Options Lab"
         value={v.equity}
         change={<Change value={(v.equity / bot.rules.startCash - 1) * 100} />}
-        sub={v.live ? `if closed now · open condor ${v.unsettled >= 0 ? "+" : "−"}${usd0(Math.abs(v.unsettled))}` : `since ${fmtMonthDay(bot.startDate)}`}
+        sub={v.live ? `if closed now · open trade ${signedUsd0(v.unsettled)}` : `since ${fmtMonthDay(bot.startDate)}`}
         live={v.live}
+        paper
       />
-      <div className="mt-4">
-        <OrderTicket bot={bot} onUpdate={onUpdate} name={name} />
-        {positions.map((t) => (
-          <PositionCard key={t.date} trade={t} rules={bot.rules} spot={livePrice ?? t.spot} quoted={livePrice !== undefined} live={livePrice !== undefined} tail={tail} name={name} />
-        ))}
+      <div className="mt-3">
+        {trade ? (
+          <>
+            <CondorRange trade={trade} rules={bot.rules} spot={price} height={CHART_HEIGHT} />
+            <p className="mt-1.5 text-xs text-muted">
+              {trade.close !== undefined ? `Last trade: the S&P 500 on ${fmtMonthDay(trade.expiry)}` : `Open trade: settles ${fmtMonthDay(trade.expiry)} at the close`}
+            </p>
+          </>
+        ) : (
+          <p className="rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-text-2">The bot places its first trade right after a market day&apos;s close.</p>
+        )}
       </div>
-      {bot.history.length >= 2 ? (
-        <MiniChart history={bot.history} series={[{ key: "equity", label: "Bot account", color: "var(--series-2)" }]} caption="Condor bot account value by day" />
-      ) : (
-        positions.length === 0 && (
-          <p className="mt-3 rounded-xl bg-surface-2 px-3 py-2.5 text-sm text-text-2">
-            The chart starts once the first condor settles. The bot trades right after each market day&apos;s close.
-          </p>
-        )
-      )}
       <Stats
         items={[
-          { label: "Level", value: bot.bust ? "Bust" : `${level + 1} of ${levels.length}` },
-          { label: "Condors", value: bot.trades.length ? `${wins}/${bot.trades.length} won` : "0" },
-          {
-            label: bot.open ? "Open" : "Last",
-            value: bot.open ? (
-              `${bot.open.contracts}× · ${usd0(bot.open.credit * 100 * bot.open.contracts)}`
-            ) : last?.pnl !== undefined ? (
-              <span className={last.pnl >= 0 ? "text-up" : "text-down"}>{`${last.pnl >= 0 ? "+" : "−"}${usd0(Math.abs(last.pnl))}`}</span>
-            ) : (
-              "—"
-            ),
-          },
+          { label: "Last trade", value: last?.pnl !== undefined ? result(last.pnl) : "—" },
+          { label: "Won", value: bot.trades.length ? `${wins} of ${bot.trades.length}` : "—" },
+          { label: "Biggest loss", value: worst < 0 ? result(worst) : "—" },
         ]}
       />
-      <button
-        type="button"
-        onClick={() => setShowHistory((v) => !v)}
-        aria-expanded={showHistory}
-        aria-controls="home-condor-history"
-        className="mt-3 flex w-full items-center justify-between rounded-xl bg-surface-2 px-3 py-2.5 text-sm font-medium transition hover:ring-1 hover:ring-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-      >
-        <span>
-          Trade history <span className="font-normal text-muted">· {bot.trades.length} settled</span>
-        </span>
-        <span className="flex items-center gap-1 text-accent">
-          {showHistory ? "Hide" : "View"}
-          <svg viewBox="0 0 16 16" className={`h-3.5 w-3.5 transition-transform ${showHistory ? "rotate-180" : ""}`} aria-hidden>
-            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      </button>
-      {showHistory && <TradeHistory id="home-condor-history" bot={bot} positions={positions} name={name} />}
+      <div className="mt-3 empty:hidden">
+        <WinStrip trades={bot.trades} />
+      </div>
       <More href="/options">Options Lab</More>
     </>
   );

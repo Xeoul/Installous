@@ -6,8 +6,10 @@ import { Card } from "@/components/Card";
 import { Change } from "@/components/Change";
 import { RollingNumber } from "@/components/RollingNumber";
 import { ScoreBadge } from "@/components/ScoreBadge";
+import { MarketMap } from "@/components/StockMap";
 import { ShowcaseCard } from "@/components/ShowcaseCard";
 import { Sparkline } from "@/components/Sparkline";
+import { TickerLogo } from "@/components/TickerLogo";
 import type { ChartData } from "@/lib/chart";
 import { getPicks, getPortfolio, getSparklines, getWatchlist, stockHref } from "@/lib/client-data";
 import { money } from "@/lib/format";
@@ -42,7 +44,7 @@ export default function Dashboard() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{part ? `Good ${part}` : "\u00a0"}</h1>
-          <p className="text-text-2">The AI Fund, the options bot and today&apos;s highest-ranked ideas.</p>
+          <p className="text-text-2">The AI Fund, the options bot and today&apos;s market.</p>
         </div>
         <Link href="/advisor" className="rounded-xl bg-accent px-4 py-2 text-sm font-medium text-white">
           Ask your AI advisor →
@@ -53,11 +55,12 @@ export default function Dashboard() {
 
       <ShowcaseCard portfolio={portfolio} />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+      <MarketMap picks={picks} />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card
           title="Top picks"
           action={<Link href="/picks" className="text-sm text-accent">See all →</Link>}
-          className="lg:col-span-3"
         >
           {!picks ? (
             <Skeleton rows={6} />
@@ -66,7 +69,8 @@ export default function Dashboard() {
               {picks.slice(0, 5).map((p, i) => (
                 <li key={p.ticker}>
                   <Link href={stockHref(p.ticker)} className="flex items-center gap-3 py-2.5 hover:bg-surface-2/50">
-                    <span className="num w-5 text-sm text-muted">{i + 1}</span>
+                    <span className="num hidden w-3 text-sm text-muted sm:block">{i + 1}</span>
+                    <TickerLogo ticker={p.ticker} />
                     <div className="min-w-0 flex-1">
                       <div className="font-medium">{p.ticker}</div>
                       <div className="truncate text-xs text-text-2">{p.name}</div>
@@ -84,8 +88,8 @@ export default function Dashboard() {
                         );
                       })()}
                     </div>
-                    <div className="flex w-28 shrink-0 justify-end sm:w-32">
-                      <ScoreBadge score={p.overall} rating={p.rating} />
+                    <div className="flex w-[5.5rem] shrink-0 justify-end">
+                      <ScoreBadge score={p.overall} rating={p.rating} showScore={false} />
                     </div>
                   </Link>
                 </li>
@@ -94,7 +98,7 @@ export default function Dashboard() {
           )}
         </Card>
 
-        <Card title="Watchlist" className="lg:col-span-2">
+        <Card title="Watchlist">
           {!watchlist ? (
             <Skeleton rows={5} />
           ) : watchlist.length === 0 ? (
@@ -110,7 +114,8 @@ export default function Dashboard() {
                     : quote;
                 return (
                   <li key={q.ticker}>
-                    <Link href={stockHref(q.ticker)} className="flex items-center gap-3 py-2.5">
+                    <Link href={stockHref(q.ticker)} className="flex items-center gap-3 py-2.5 hover:bg-surface-2/50">
+                      <TickerLogo ticker={q.ticker} />
                       <div className="min-w-0 flex-1">
                         <div className="font-medium">{q.ticker}</div>
                         <div className="truncate text-xs text-text-2">{q.name}</div>

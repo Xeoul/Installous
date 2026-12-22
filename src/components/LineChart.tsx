@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { fmtDate } from "@/lib/dates";
 
 export interface LineSeries {
@@ -9,9 +9,11 @@ export interface LineSeries {
   color: string;
   /** SVG dash pattern for reference lines, e.g. "5 4". */
   dash?: string;
+  /** Fade the series' colour out below its line. */
+  area?: boolean;
 }
 
-type Row = { date: string } & Record<string, number | string | undefined>;
+export type Row = { date: string } & Record<string, number | string | undefined>;
 
 const PAD = { top: 8, right: 8, bottom: 22 };
 
@@ -37,6 +39,8 @@ export function LineChart({
   yFloor,
   height = 256,
   caption,
+  behind,
+  dotColor,
 }: {
   data: Row[];
   series: LineSeries[];
@@ -48,7 +52,12 @@ export function LineChart({
   yFloor?: number;
   height?: number;
   caption: string;
+  /** Shade where the first series runs below this other series. */
+  behind?: string;
+  /** Mark points on the first series with a dot of this colour. */
+  dotColor?: (row: Row) => string | undefined;
 }) {
+  const id = useId();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [hover, setHover] = useState<number | null>(null);
@@ -102,6 +111,16 @@ export function LineChart({
       return d;
     });
 
+    const base = PAD.top + plotH;
+    const end = xOf(data.length - 1).toFixed(1);
+    const areas = series.map((s, k) => (s.area && paths[k] ? `${paths[k]}L${end},${base}L${left},${base}Z` : null));
+    // Between the two lines; clipped to above the first one, so only the shortfall shows.
+    let gap: { d: string; clip: string } | null = null;
+    if (behind && data.every((r) => typeof r[behind] === "number")) {
+      const back = data.map((r, i) => `L${xOf(i).toFixed(1)},${yOf(r[behind] as number).toFixed(1)}`).reverse().join("");
+      gap = { d: `${paths[0]}${back}Z`, clip: `${paths[0]}L${end},0L${left},0Z` };
+    }
+
     // Evenly spaced date labels, about one per 90px, without repeats.
     const count = Math.max(2, Math.floor(plotW / 90));
     const xTicks: { i: number; label: string }[] = [];
@@ -110,8 +129,8 @@ export function LineChart({
       const label = formatX(data[i].date);
       if (!xTicks.some((t) => t.label === label)) xTicks.push({ i, label });
     }
-    return { left, plotW, plotH, xOf, yOf, ticks, paths, xTicks };
-  }, [data, series, width, height, yAxisWidth, yFloor, formatX]);
+    return { left, plotW, plotH, xOf, yOf, ticks, paths, areas, gap, xTicks };
+  }, [data, series, width, height, yAxisWidth, yFloor, formatX, behind]);
 
   const indexAt = (clientX: number) => {
     if (!geom || !boxRef.current) return null;
@@ -167,6 +186,25 @@ export function LineChart({
                 {t.label}
               </text>
             ))}
+            {series.map((s, k) =>
+              geom.areas[k] ? (
+                <g key={s.key}>
+                  <linearGradient id={`${id}${s.key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor={s.color} stopOpacity={0.3} />
+                    <stop offset="1" stopColor={s.color} stopOpacity={0} />
+                  </linearGradient>
+                  <path d={geom.areas[k]} fill={`url(#${id}${s.key})`} />
+                </g>
+              ) : null,
+            )}
+            {geom.gap && (
+              <>
+                <clipPath id={`${id}gap`}>
+                  <path d={geom.gap.clip} />
+                </clipPath>
+                <path d={geom.gap.d} clipPath={`url(#${id}gap)`} fill="var(--down)" opacity={0.13} />
+              </>
+            )}
             {/* Reference lines first so the main series draws on top. */}
             {series
               .map((s, k) => ({ s, d: geom.paths[k] }))
@@ -174,6 +212,14 @@ export function LineChart({
               .map(({ s, d }) => (
                 <path key={s.key} d={d} fill="none" stroke={s.color} strokeWidth={2} strokeDasharray={s.dash} strokeLinejoin="round" />
               ))}
+            {dotColor &&
+              data.map((r, i) => {
+                const color = dotColor(r);
+                const v = r[series[0].key];
+                return color && typeof v === "number" ? (
+                  <circle key={r.date} cx={geom.xOf(i)} cy={geom.yOf(v)} r={width > 500 ? 4.5 : 3.5} fill={color} stroke="var(--surface)" strokeWidth={1.5} />
+                ) : null;
+              })}
             {hx !== null && row && (
               <>
                 <line x1={hx} x2={hx} y1={PAD.top} y2={height - PAD.bottom} stroke="var(--muted)" strokeDasharray="3 3" />

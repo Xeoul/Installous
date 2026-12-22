@@ -13,10 +13,13 @@ export function ScoreBadge({
   score,
   rating,
   size = "sm",
+  showScore = true,
 }: {
   score: number | null;
   rating: Rating;
   size?: "sm" | "lg";
+  /** Leave the number off and show just the rating. */
+  showScore?: boolean;
 }) {
   if (size === "lg") {
     return (
@@ -28,7 +31,7 @@ export function ScoreBadge({
   }
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium ${TONE[rating]}`}>
-      <span className="num">{score ?? "—"}</span>
+      {showScore && <span className="num">{score ?? "—"}</span>}
       <span>{rating}</span>
     </span>
   );

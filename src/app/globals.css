@@ -15,6 +15,11 @@
   --down: #c02f2f;
   --warn: #9a6400;
   --grid: #e8e7e2;
+  /* Map tiles: full strength for a big move, soft for a small one (white text on all). */
+  --tile-up: #127a38;
+  --tile-up-soft: #5d7a66;
+  --tile-down: #b9303a;
+  --tile-down-soft: #8a6a68;
   --series-1: #2a78d6;
   --series-2: #eb6834;
   --series-3: #1baf7a;
@@ -37,6 +42,10 @@
     --down: #e66767;
     --warn: #fab219;
     --grid: #2a2a28;
+    --tile-up: #1b8540;
+    --tile-up-soft: #26332a;
+    --tile-down: #bd3b40;
+    --tile-down-soft: #372a29;
     --series-1: #3987e5;
     --series-2: #d95926;
     --series-3: #199e70;
