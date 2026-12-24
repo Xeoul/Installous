@@ -26,26 +26,30 @@
     "maxDayMove": 0.015,
     "skipNews": true
   },
-  "equity": 28338.02,
+  "equity": 28442.86,
   "streak": 0,
   "bust": null,
-  "open": {
-    "date": "2026-12-23",
-    "expiry": "2026-12-24",
-    "openedAt": "2026-12-23T21:06:00.472Z",
-    "spot": 7369.98,
-    "putLong": 7285,
-    "putShort": 7315,
-    "callShort": 7430,
-    "callLong": 7460,
-    "credit": 1.98,
-    "contracts": 1,
-    "level": 0,
-    "streak": 0,
-    "capped": false,
-    "riskPct": 0.15
-  },
+  "open": null,
   "trades": [
+    {
+      "date": "2026-12-23",
+      "expiry": "2026-12-24",
+      "openedAt": "2026-12-23T21:06:00.472Z",
+      "spot": 7369.98,
+      "putLong": 7285,
+      "putShort": 7315,
+      "callShort": 7430,
+      "callLong": 7460,
+      "credit": 1.98,
+      "contracts": 1,
+      "level": 0,
+      "streak": 0,
+      "capped": false,
+      "riskPct": 0.15,
+      "close": 7430.93,
+      "pnl": 104.84,
+      "equityAfter": 28442.86
+    },
     {
       "date": "2026-12-21",
       "expiry": "2026-12-22",
@@ -718,10 +722,14 @@
     {
       "date": "2026-12-22",
       "equity": 28338.02
+    },
+    {
+      "date": "2026-12-24",
+      "equity": 28442.86
     }
   ],
-  "note": null,
-  "updatedAt": "2026-12-24T18:08:05.493Z",
+  "note": "The market isn't open.",
+  "updatedAt": "2026-12-24T21:06:01.220Z",
   "level": 0,
   "settling": null,
   "resimulated": {
