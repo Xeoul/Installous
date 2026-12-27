@@ -14,6 +14,7 @@ import {
   getNews,
   getStock,
   getWatchlist,
+  held,
   removeFromWatchlist,
   type StockData,
 } from "@/lib/client-data";
@@ -26,10 +27,10 @@ const Chat = dynamic(() => import("@/components/Chat").then((m) => m.Chat), {
 });
 
 export function StockView({ ticker }: { ticker: string }) {
-  const [data, setData] = useState<StockData | null>(null);
-  const [news, setNews] = useState<NewsItem[]>([]);
+  const [data, setData] = useState<StockData | null>(() => held.stock(ticker));
+  const [news, setNews] = useState<NewsItem[]>(() => held.news(ticker) ?? []);
   const [error, setError] = useState<string | null>(null);
-  const [watching, setWatching] = useState<boolean | null>(null);
+  const [watching, setWatching] = useState<boolean | null>(() => held.watchlist()?.some((x) => x.ticker === ticker) ?? null);
   const [analyze, setAnalyze] = useState(false);
 
   useEffect(() => {

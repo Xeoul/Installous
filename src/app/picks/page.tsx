@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { Change } from "@/components/Change";
-import { RollingNumber } from "@/components/RollingNumber";
+import { LiveQuote } from "@/components/LiveQuote";
 import { ScoreBadge } from "@/components/ScoreBadge";
-import { getPicks, stockHref } from "@/lib/client-data";
-import { compact, money } from "@/lib/format";
-import { MarketHours } from "@/lib/live/pricing";
-import { useLivePrices } from "@/lib/live/useLivePrice";
+import { getPicks, held, preloadDemo, stockHref } from "@/lib/client-data";
+import { compact } from "@/lib/format";
+import { useKeepStreaming } from "@/lib/live/useLivePrice";
 import type { Pick } from "@/lib/portfolio";
 import type { FactorKey } from "@/lib/scoring";
 
@@ -29,7 +27,8 @@ function sortValue(p: Pick, key: SortKey): number {
 }
 
 export default function PicksPage() {
-  const [picks, setPicks] = useState<Pick[] | null>(null);
+  preloadDemo("picks.json");
+  const [picks, setPicks] = useState<Pick[] | null>(held.picks);
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<SortKey>("overall");
   const [sector, setSector] = useState("All");
@@ -44,8 +43,8 @@ export default function PicksPage() {
     () => ["All", ...[...new Set((picks ?? []).map((p) => p.sector).filter((s): s is string => !!s))].sort()],
     [picks],
   );
-  // While the market's open, streamed prices tick every row.
-  const live = useLivePrices(picks?.map((p) => p.ticker) ?? []);
+  // While the market's open, streamed prices tick every row (see LiveQuote), including ones filtered out for now.
+  useKeepStreaming(picks?.map((p) => p.ticker) ?? []);
   const rows = useMemo(
     () =>
       (picks ?? [])
@@ -69,7 +68,8 @@ export default function PicksPage() {
           id="sector"
           value={sector}
           onChange={(e) => setSector(e.target.value)}
-          className="rounded-lg border border-border bg-surface px-2 py-1.5 text-sm"
+          // Until the sectors load, as wide as they'll make it, so the row doesn't wrap and push the table down.
+          className={`rounded-lg border border-border bg-surface px-2 py-1.5 text-sm ${picks ? "" : "min-w-[222px] sm:min-w-[199px]"}`}
         >
           {sectors.map((s) => (
             <option key={s}>{s}</option>
@@ -127,7 +127,7 @@ export default function PicksPage() {
                   </Link>
                 </td>
                 <td className="px-4 py-3 text-right">
-                  <LivePrice pick={p} tick={live[p.ticker]} />
+                  <LiveQuote ticker={p.ticker} price={p.price} changePercent={p.changePercent} />
                 </td>
                 <td className="num hidden px-4 py-3 text-right text-text-2 md:table-cell">{compact(p.marketCap)}</td>
                 <td className="px-3 py-3 text-right">
@@ -147,14 +147,3 @@ export default function PicksPage() {
   );
 }
 
-function LivePrice({ pick, tick }: { pick: Pick; tick?: ReturnType<typeof useLivePrices>[string] }) {
-  const on = tick?.marketHours === MarketHours.Regular;
-  const price = on ? tick.price : pick.price;
-  const change = on ? (tick.changePercent ?? pick.changePercent) : pick.changePercent;
-  return (
-    <>
-      <div className="num">{price !== null ? <RollingNumber value={money(price)} /> : money(price)}</div>
-      <Change value={change} className="text-xs" />
-    </>
-  );
-}

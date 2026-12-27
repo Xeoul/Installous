@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Card } from "@/components/Card";
-import { getEvents } from "@/lib/client-data";
+import { getEvents, held } from "@/lib/client-data";
 import { compact, money } from "@/lib/format";
 import type { StockEvents } from "@/lib/market";
 
@@ -21,7 +21,7 @@ function daysUntil(iso: string) {
 
 /** Next earnings, the last four quarters' beats and misses, and dividend history. */
 export function EventsCard({ ticker, currency = "USD" }: { ticker: string; currency?: string }) {
-  const [events, setEvents] = useState<StockEvents | null>(null);
+  const [events, setEvents] = useState<StockEvents | null>(() => held.events(ticker));
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {

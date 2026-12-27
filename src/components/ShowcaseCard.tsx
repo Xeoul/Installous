@@ -9,7 +9,7 @@ import { LineChart } from "@/components/LineChart";
 import { RollingNumber } from "@/components/RollingNumber";
 import { tileColor } from "@/components/StockMap";
 import { TickerMark } from "@/components/TickerLogo";
-import { getCondorBot, getFund, getSpxDay, stockHref } from "@/lib/client-data";
+import { getCondorBot, getFund, getSpxDay, held, stockHref } from "@/lib/client-data";
 import { botName, botQuoteTicker, type BotState } from "@/lib/condor-bot";
 import { fmtMonthDay } from "@/lib/dates";
 import { money, signedPct, signedUsd0 } from "@/lib/format";
@@ -48,6 +48,7 @@ function saveView(v: View) {
 // "$25k", "$24.8k", "$25.25k": as many decimals as the ticks need, so small
 // moves on a large account don't all read "$25k".
 const compactDollars = (v: number) => `$${Number((v / 1000).toFixed(2))}k`;
+const dollars = (v: number) => money(v);
 
 /**
  * The dashboard's headline: the AI Fund and the Options Lab bot side by side
@@ -58,8 +59,8 @@ export function ShowcaseCard({ portfolio }: { portfolio: PortfolioSnapshot | nul
   const saved = useSyncExternalStore(subscribeView, savedView, () => null);
   const [picked, setPicked] = useState<View | null>(null);
   const view: View = picked ?? saved ?? "fund";
-  const [fund, setFund] = useState<FundView | null>(null);
-  const [bot, setBot] = useState<BotState | null>(null);
+  const [fund, setFund] = useState<FundView | null>(held.fund);
+  const [bot, setBot] = useState<BotState | null>(held.condorBot);
 
   useEffect(() => {
     getFund().then(setFund).catch(() => {});
@@ -161,6 +162,16 @@ function Headline({ label, value, change, sub, live = false, paper = false }: { 
   );
 }
 
+/** A panel before its data: its name, and the room the rest will take, so the page below doesn't jump. */
+function LoadingPanel({ label }: { label: string }) {
+  return (
+    <>
+      <Headline label={label} value={null} change={null} paper />
+      <div aria-hidden className="h-[402px] shrink-0 lg:h-[424px]" />
+    </>
+  );
+}
+
 function Stats({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
     <dl className="mt-4 grid grid-cols-3 divide-x divide-border rounded-xl bg-surface-2 py-2.5 text-center">
@@ -194,7 +205,7 @@ const FUND_LINES = [
 const CHART_HEIGHT = 220;
 
 function FundPanel({ fund, prices }: { fund: FundView | null; prices: LivePrices }) {
-  if (!fund) return <Headline label="AI Fund" value={null} change={null} paper />;
+  if (!fund) return <LoadingPanel label="AI Fund" />;
   const v = liveFund(fund, prices, prices.SPY);
   const ahead = v.returnPercent - v.benchmarkReturnPercent;
   const history: { date: string }[] = fund.history;
@@ -216,7 +227,7 @@ function FundPanel({ fund, prices }: { fund: FundView | null; prices: LivePrices
             behind="benchmark"
             formatX={fmtMonthDay}
             formatY={compactDollars}
-            formatValue={(x) => money(x)}
+            formatValue={dollars}
             yAxisWidth={48}
             height={CHART_HEIGHT}
             caption="AI Fund value vs S&P 500 by day"
@@ -253,7 +264,7 @@ function FundPanel({ fund, prices }: { fund: FundView | null; prices: LivePrices
 function BotPanel({ bot, prices }: { bot: BotState | null; prices: LivePrices }) {
   const price = bot ? prices[botQuoteTicker(bot.rules)] : undefined;
   const now = useNow(5000, price !== undefined);
-  if (!bot) return <Headline label="Options Lab" value={null} change={null} paper />;
+  if (!bot) return <LoadingPanel label="Options Lab" />;
   // With a condor open, the account is marked live (bought back now).
   const v = liveBot(bot, price, now);
   const trade = shownTrade(bot);

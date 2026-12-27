@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CHART_RANGES, formatPointTime, nearestIndex, type ChartData, type ChartRange } from "@/lib/chart";
-import { DEMO, getHistory } from "@/lib/client-data";
+import { DEMO, getHistory, held } from "@/lib/client-data";
 import { money } from "@/lib/format";
 import { MarketHours, sessionLabel } from "@/lib/live/pricing";
 import { useLivePrice, useLiveTail } from "@/lib/live/useLivePrice";
+import { useWidth } from "@/lib/useWidth";
 import { RollingNumber } from "./RollingNumber";
 
 const HEIGHT = 280;
@@ -24,11 +25,10 @@ const STALE_MS = 2 * 60_000;
  */
 export function StockChart({ ticker, currency = "USD" }: { ticker: string; currency?: string }) {
   const [range, setRange] = useState<ChartRange>("1d");
-  const [data, setData] = useState<ChartData | null>(null);
+  const [data, setData] = useState<ChartData | null>(() => held.history(ticker, "1d"));
   const [error, setError] = useState<string | null>(null);
   const [hover, setHover] = useState<number | null>(null);
-  const [width, setWidth] = useState(0);
-  const boxRef = useRef<HTMLDivElement>(null);
+  const [boxRef, width] = useWidth<HTMLDivElement>();
   const live = useLivePrice(ticker);
   const liveTail = useLiveTail(ticker, LIVE_BUCKET_MS);
   const [now, setNow] = useState(() => Date.now());
@@ -61,14 +61,6 @@ export function StockChart({ ticker, currency = "USD" }: { ticker: string; curre
       clearInterval(timer);
     };
   }, [ticker, range]);
-
-  useLayoutEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const current = data && data.range === range && data.ticker === ticker ? data : null;
   const liveRegular = !!live && live.marketHours === MarketHours.Regular && Math.max(now, live.time) - live.time < STALE_MS;

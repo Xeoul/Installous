@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useId, useMemo, useState } from "react";
 import { fmtDate } from "@/lib/dates";
+import { useWidth } from "@/lib/useWidth";
 
 export interface LineSeries {
   key: string;
@@ -27,9 +28,10 @@ function niceStep(raw: number): number {
 /**
  * A small multi-series line chart: grid, axes, a crosshair with values that
  * follows the cursor or finger (and the arrow keys), and a screen-reader
- * table. Plain SVG, no chart library.
+ * table. Plain SVG, no chart library. Only redrawn when its own props change,
+ * not with every live price around it.
  */
-export function LineChart({
+export const LineChart = memo(function LineChart({
   data,
   series,
   formatY,
@@ -58,17 +60,8 @@ export function LineChart({
   dotColor?: (row: Row) => string | undefined;
 }) {
   const id = useId();
-  const boxRef = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [boxRef, width] = useWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-
-  useLayoutEffect(() => {
-    const el = boxRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   const geom = useMemo(() => {
     if (width === 0 || data.length < 2) return null;
@@ -275,4 +268,4 @@ export function LineChart({
       </div>
     </div>
   );
-}
+});

@@ -6,7 +6,7 @@ import { OrderTicket, PositionCard, TradeHistory, useNow } from "@/components/Co
 import { Change } from "@/components/Change";
 import { FundChart } from "@/components/FundChart";
 import { RollingNumber } from "@/components/RollingNumber";
-import { getCondorBot, getSpxDay } from "@/lib/client-data";
+import { getCondorBot, getSpxDay, held, preloadDemo } from "@/lib/client-data";
 import { botName, botQuoteTicker, peakEquity, riskNow, type BotState, type BotTrade } from "@/lib/condor-bot";
 import { winRange } from "@/lib/condor-range";
 import { fmtMonthDay, fmtWeekday as fmtDate, nyDate } from "@/lib/dates";
@@ -22,7 +22,8 @@ const ACCOUNT_LINE = [{ key: "equity", label: "Bot account", color: "var(--accen
 
 /** The live paper bot: SPX iron condors held to the next day's close, sized by the level ladder. */
 export function CondorBot() {
-  const [bot, setBot] = useState<BotState | null>(null);
+  preloadDemo("condor.json");
+  const [bot, setBot] = useState<BotState | null>(held.condorBot);
   const [error, setError] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
 

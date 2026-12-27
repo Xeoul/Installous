@@ -27,6 +27,19 @@ export function useLivePrices(tickers: string[]): Record<string, PriceTick> {
   return ticks;
 }
 
+/**
+ * Keep these tickers streaming without redrawing anything, so a row or tile
+ * that appears later (a filter, "Show all") starts from the latest price.
+ */
+export function useKeepStreaming(tickers: string[]) {
+  const key = [...new Set(tickers)].sort().join(",");
+  useEffect(() => {
+    if (!key) return;
+    const stops = key.split(",").map((t) => priceStream().watch(t, () => {}));
+    return () => stops.forEach((stop) => stop());
+  }, [key]);
+}
+
 export interface TailPoint {
   t: number;
   close: number;

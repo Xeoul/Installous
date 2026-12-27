@@ -10,7 +10,7 @@ import { ScoreBadge } from "@/components/ScoreBadge";
 import { StockTiles } from "@/components/StockMap";
 import { TickerLogo } from "@/components/TickerLogo";
 import type { BacktestView } from "@/lib/backtest";
-import { getBacktest, getFund, stockHref } from "@/lib/client-data";
+import { getBacktest, getFund, held, preloadDemo, stockHref } from "@/lib/client-data";
 import { fmtDate, fmtMonthDay } from "@/lib/dates";
 import { money, signedPct } from "@/lib/format";
 import type { FundView } from "@/lib/fund";
@@ -18,10 +18,14 @@ import type { FundView } from "@/lib/fund";
 /** Tiles sized by what each holding is worth, coloured by its return. */
 const holdingTiles = (fund: FundView) => fund.holdings.map((h) => ({ ticker: h.ticker, name: h.name, size: h.value, change: h.gainPercent }));
 
+const BLANK = "\u00a0";
+
 export default function FundPage() {
-  const [fund, setFund] = useState<FundView | null>(null);
+  preloadDemo("fund.json", "backtest.json");
+  const [fund, setFund] = useState<FundView | null>(held.fund);
   const [error, setError] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  // Not from memory like the fund: it's far down the page and long, so it can follow the page change instead of slowing it.
   const [backtest, setBacktest] = useState<BacktestView | null>(null);
 
   useEffect(() => {
@@ -60,27 +64,26 @@ export default function FundPage() {
             alone, using the Installous score. No human picks. It&apos;s measured against simply buying the S&amp;P 500.
           </p>
         </div>
-        {fund && (
-          <div className="text-right text-xs text-muted">
-            Started {fmtDate(fund.startDate)}
-            <br />
-            Values as of {fmtDate(fund.asOf)}
-          </div>
-        )}
+        {/* Blank lines hold its place until the fund loads (as in the tiles below), so the page doesn't jump. */}
+        <div className="text-right text-xs text-muted">
+          {fund ? `Started ${fmtDate(fund.startDate)}` : BLANK}
+          <br />
+          {fund ? `Values as of ${fmtDate(fund.asOf)}` : BLANK}
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <Stat label="Fund value" value={fund ? money(fund.equity) : "…"} sub={fund ? <Change value={fund.returnPercent} /> : null} />
+        <Stat label="Fund value" value={fund ? money(fund.equity) : "…"} sub={fund ? <Change value={fund.returnPercent} /> : BLANK} />
         <Stat
           label="S&P 500 (same start)"
           value={fund ? money(fund.benchmarkValue) : "…"}
-          sub={fund ? <Change value={fund.benchmarkReturnPercent} /> : null}
+          sub={fund ? <Change value={fund.benchmarkReturnPercent} /> : BLANK}
         />
         <Stat
           label="Fund vs S&P 500"
           value={vsBenchmark === null ? "…" : <span className={vsBenchmark >= 0 ? "text-up" : "text-down"}>{signedPct(vsBenchmark).replace("%", " pts")}</span>}
           sub={
-            vsBenchmark === null ? null : (
+            vsBenchmark === null ? BLANK : (
               <span className="text-text-2">{vsBenchmark >= 0 ? "Ahead of" : "Behind"} the index</span>
             )
           }
@@ -88,7 +91,7 @@ export default function FundPage() {
         <Stat
           label="Next rebalance"
           value={fund?.nextRebalance ? fmtDate(fund.nextRebalance) : "…"}
-          sub={fund ? <span className="text-text-2">{money(fund.cash)} in cash</span> : null}
+          sub={fund ? <span className="text-text-2">{money(fund.cash)} in cash</span> : BLANK}
         />
       </div>
 
