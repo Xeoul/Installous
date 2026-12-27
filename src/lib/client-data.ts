@@ -2,6 +2,7 @@
 // static demo (NEXT_PUBLIC_DEMO=1) it reads the JSON snapshot published with
 // the site and keeps the visitor's watchlist, holdings and profile in this
 // browser's localStorage.
+import { preload } from "react-dom";
 import type { AdvisorData } from "./advisor-core";
 import type { ChartData, ChartRange } from "./chart";
 import type { BotState } from "./condor-bot";
@@ -41,10 +42,21 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 // Writes clear the entries they change.
 const apiCache = new Map<string, { at: number; value: Promise<unknown> }>();
 
+// What each cached request answered, once it has, so a page can read it
+// without waiting (see `held`).
+const answers = new WeakMap<Promise<unknown>, unknown>();
+
+function remember<T>(p: Promise<T>): Promise<T> {
+  p.then((v) => answers.set(p, v)).catch(() => {});
+  return p;
+}
+
+const answerOf = <T>(p: Promise<unknown> | undefined) => ((p && answers.get(p)) ?? null) as T | null;
+
 function cachedJson<T>(url: string, ttlMs: number): Promise<T> {
   const hit = apiCache.get(url);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value as Promise<T>;
-  const value = json<T>(url);
+  const value = remember(json<T>(url));
   apiCache.set(url, { at: Date.now(), value });
   value.catch(() => apiCache.delete(url));
   return value;
@@ -56,6 +68,8 @@ function invalidate(...prefixes: string[]) {
 
 const MARKET_TTL = 60_000;
 const USER_TTL = 30_000;
+/** Shorter than the 1D chart's one-minute refresh, so each refresh gets new data. */
+const HISTORY_TTL = 30_000;
 /** Things that change when the watchlist, holdings or profile do. */
 const USER_DATA = ["/api/watchlist", "/api/portfolio", "/api/picks", "/api/profile"];
 
@@ -79,7 +93,7 @@ function snapshot<T>(path: string, notFound?: string): Promise<T> {
       return r.json() as Promise<T>;
     });
     p.catch(() => snapshotCache.delete(path));
-    snapshotCache.set(path, p);
+    snapshotCache.set(path, remember(p));
   }
   return p;
 }
@@ -147,7 +161,7 @@ export function getCondorBot(): Promise<BotState> {
 export async function refreshCondorBot(): Promise<BotState> {
   const url = DEMO ? `${BASE_PATH}/demo-data/condor.json` : "/api/condor";
   const bot = await json<BotState>(`${url}?t=${Date.now()}`, { cache: "no-store" });
-  const fresh = Promise.resolve(bot);
+  const fresh = remember(Promise.resolve(bot));
   if (DEMO) snapshotCache.set("condor.json", fresh);
   else apiCache.set("/api/condor", { at: Date.now(), value: fresh });
   return bot;
@@ -163,8 +177,7 @@ export function getStock(ticker: string): Promise<StockData> {
 export function getHistory(ticker: string, range: ChartRange): Promise<ChartData> {
   const t = normalize(ticker);
   if (DEMO) return snapshot(`history/${t}/${range}.json`, notInDemo(t));
-  // Shorter than the 1D chart's one-minute refresh, so each refresh gets new data.
-  return cachedJson(`/api/history/${encodeURIComponent(t)}?range=${range}`, 30_000);
+  return cachedJson(`/api/history/${encodeURIComponent(t)}?range=${range}`, HISTORY_TTL);
 }
 
 // The S&P 500's session so far, saved every few minutes by the condor bot's
@@ -214,8 +227,11 @@ export function getNews(ticker: string): Promise<NewsItem[]> {
 
 export async function getPicks(): Promise<Pick[]> {
   if (!DEMO) return cachedJson("/api/picks", USER_TTL);
+  return markWatched(await snapshot<Pick[]>("picks.json"));
+}
+
+function markWatched(picks: Pick[]): Pick[] {
   const { watchlist } = readLocal();
-  const picks = await snapshot<Pick[]>("picks.json");
   return picks.map((p) => ({ ...p, onWatchlist: watchlist.includes(p.ticker) }));
 }
 
@@ -230,18 +246,21 @@ export async function searchTickers(q: string, signal?: AbortSignal): Promise<Se
 
 export async function getSparklines(tickers: string[]): Promise<Record<string, ChartData>> {
   if (tickers.length === 0) return {};
-  if (!DEMO) return cachedJson(`/api/sparklines?tickers=${tickers.map(encodeURIComponent).join(",")}`, MARKET_TTL);
-  const all = await snapshot<Record<string, ChartData>>("sparklines.json");
-  return Object.fromEntries(tickers.filter((t) => all[t]).map((t) => [t, all[t]]));
+  if (!DEMO) return cachedJson(sparklinesUrl(tickers), MARKET_TTL);
+  return only(await snapshot<Record<string, ChartData>>("sparklines.json"), tickers);
 }
+
+const sparklinesUrl = (tickers: string[]) => `/api/sparklines?tickers=${tickers.map(encodeURIComponent).join(",")}`;
+const only = (all: Record<string, ChartData>, tickers: string[]) =>
+  Object.fromEntries(tickers.filter((t) => all[t]).map((t) => [t, all[t]]));
 
 export async function getWatchlist(): Promise<Quote[]> {
   if (!DEMO) return cachedJson("/api/watchlist", USER_TTL);
-  const quotes = await demoQuotes();
-  return readLocal().watchlist.map(
-    (t) => quotes[t] ?? { ticker: t, name: t, price: null, change: null, changePercent: null },
-  );
+  return localWatchlist(await demoQuotes());
 }
+
+const localWatchlist = (quotes: Record<string, Quote>): Quote[] =>
+  readLocal().watchlist.map((t) => quotes[t] ?? { ticker: t, name: t, price: null, change: null, changePercent: null });
 
 export async function addToWatchlist(ticker: string): Promise<string[]> {
   const t = normalize(ticker);
@@ -262,8 +281,12 @@ export async function removeFromWatchlist(ticker: string): Promise<string[]> {
 
 export async function getPortfolio(): Promise<PortfolioSnapshot> {
   if (!DEMO) return cachedJson("/api/portfolio", USER_TTL);
+  return localPortfolio(await demoQuotes());
+}
+
+function localPortfolio(quotes: Record<string, Quote>): PortfolioSnapshot {
   const s = readLocal();
-  return computePortfolio(s.holdings, await demoQuotes(), s.watchlist);
+  return computePortfolio(s.holdings, quotes, s.watchlist);
 }
 
 export async function addHolding(ticker: string, shares: number, price: number): Promise<PortfolioSnapshot> {
@@ -295,6 +318,73 @@ export async function saveProfile(profile: InvestorProfile): Promise<InvestorPro
   return writeLocal((s) => {
     s.profile = profile;
   }).profile;
+}
+
+const heldSnapshot = <T>(path: string) => answerOf<T>(snapshotCache.get(path));
+
+function heldJson<T>(url: string, ttlMs: number): T | null {
+  const hit = apiCache.get(url);
+  return hit && Date.now() - hit.at < ttlMs ? answerOf<T>(hit.value) : null;
+}
+
+/**
+ * What each getter above would answer right now from memory, or null if it
+ * would have to ask. Pages start from this, so coming back to one draws it
+ * complete in the page change instead of showing its loading state until the
+ * change has played. The time limits are the getters' own: nothing is older
+ * than it would have been anyway.
+ */
+export const held = {
+  fund: () => (DEMO ? heldSnapshot<FundView>("fund.json") : heldJson<FundView>("/api/fund", MARKET_TTL)),
+  condorBot: () => (DEMO ? heldSnapshot<BotState>("condor.json") : heldJson<BotState>("/api/condor", MARKET_TTL)),
+  stock: (ticker: string) => {
+    const t = normalize(ticker);
+    return DEMO ? heldSnapshot<StockData>(`stock/${t}.json`) : heldJson<StockData>(`/api/stock/${encodeURIComponent(t)}`, MARKET_TTL);
+  },
+  history: (ticker: string, range: ChartRange) => {
+    const t = normalize(ticker);
+    return DEMO
+      ? heldSnapshot<ChartData>(`history/${t}/${range}.json`)
+      : heldJson<ChartData>(`/api/history/${encodeURIComponent(t)}?range=${range}`, HISTORY_TTL);
+  },
+  events: (ticker: string) => {
+    const t = normalize(ticker);
+    return DEMO ? heldSnapshot<StockEvents>(`events/${t}.json`) : heldJson<StockEvents>(`/api/events/${encodeURIComponent(t)}`, 10 * MARKET_TTL);
+  },
+  news: (ticker: string) => {
+    const t = normalize(ticker);
+    return DEMO ? heldSnapshot<NewsItem[]>(`news/${t}.json`) : heldJson<NewsItem[]>(`/api/news/${encodeURIComponent(t)}`, 5 * MARKET_TTL);
+  },
+  picks: () => {
+    if (!DEMO) return heldJson<Pick[]>("/api/picks", USER_TTL);
+    const picks = heldSnapshot<Pick[]>("picks.json");
+    return picks && markWatched(picks);
+  },
+  watchlist: () => {
+    if (!DEMO) return heldJson<Quote[]>("/api/watchlist", USER_TTL);
+    const quotes = heldSnapshot<Record<string, Quote>>("quotes.json");
+    return quotes && localWatchlist(quotes);
+  },
+  sparklines: (tickers: string[]) => {
+    if (!DEMO) return heldJson<Record<string, ChartData>>(sparklinesUrl(tickers), MARKET_TTL);
+    const all = heldSnapshot<Record<string, ChartData>>("sparklines.json");
+    return all && only(all, tickers);
+  },
+  portfolio: () => {
+    if (!DEMO) return heldJson<PortfolioSnapshot>("/api/portfolio", USER_TTL);
+    const quotes = heldSnapshot<Record<string, Quote>>("quotes.json");
+    return quotes && localPortfolio(quotes);
+  },
+};
+
+/**
+ * Demo: have the browser fetch a page's data along with its scripts, instead
+ * of after they've loaded and run. Only while the static page is being built;
+ * moving between pages in the app reads from memory.
+ */
+export function preloadDemo(...paths: string[]) {
+  if (!DEMO || typeof window !== "undefined") return;
+  for (const p of paths) preload(`${BASE_PATH}/demo-data/${p}`, { as: "fetch", crossOrigin: "anonymous" });
 }
 
 /** Advisor tools backed by the demo snapshot, for the in-browser advisor. */

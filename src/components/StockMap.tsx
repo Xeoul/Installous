@@ -7,7 +7,7 @@ import { TickerMark } from "@/components/TickerLogo";
 import { stockHref } from "@/lib/client-data";
 import { signedPct } from "@/lib/format";
 import { MarketHours } from "@/lib/live/pricing";
-import { useLivePrices } from "@/lib/live/useLivePrice";
+import { useKeepStreaming, useLivePrice } from "@/lib/live/useLivePrice";
 import type { Pick } from "@/lib/portfolio";
 import { treemap, type Tile } from "@/lib/treemap";
 import { useWidth } from "@/lib/useWidth";
@@ -31,8 +31,24 @@ export function tileColor(change: number | null, full: number): string {
 
 const GAP = 3;
 
-function StockTile({ tile, full, what }: { tile: Tile<MapStock>; full: number; what: string }) {
-  const { ticker, name, change } = tile.item;
+interface TileProps {
+  tile: Tile<MapStock>;
+  full: number;
+  what: string;
+}
+
+/**
+ * A tile coloured by today's change, live while the market's open. Each one
+ * listens for its own stock, so a tick recolours one tile and not the whole map.
+ */
+function LiveTile(props: TileProps) {
+  const { ticker, change } = props.tile.item;
+  const tick = useLivePrice(ticker);
+  return <StockTile {...props} change={tick?.marketHours === MarketHours.Regular ? (tick.changePercent ?? change) : change} />;
+}
+
+function StockTile({ tile, full, what, change = tile.item.change }: TileProps & { change?: number | null }) {
+  const { ticker, name } = tile.item;
   const w = tile.w - GAP;
   const h = tile.h - GAP;
   const side = Math.min(w, h);
@@ -56,13 +72,14 @@ function StockTile({ tile, full, what }: { tile: Tile<MapStock>; full: number; w
 }
 
 /** Tiles sized by `size` and coloured by `change`, filling the width they're given. */
-export function StockTiles({ stocks, height, full = 3, what = "today" }: { stocks: MapStock[]; height: number; full?: number; what?: string }) {
+export function StockTiles({ stocks, height, full = 3, what = "today", live = false }: { stocks: MapStock[]; height: number; full?: number; what?: string; live?: boolean }) {
   const [ref, width] = useWidth<HTMLDivElement>();
+  const Tile = live ? LiveTile : StockTile;
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
-      {treemap(stocks, (s) => s.size, width + GAP, height + GAP).map((t) => (
-        <StockTile key={t.item.ticker} tile={t} full={full} what={what} />
-      ))}
+      {/* No width means not on screen: pages hold a phone and a desktop version, and only one shows. */}
+      {width > 0 &&
+        treemap(stocks, (s) => s.size, width + GAP, height + GAP).map((t) => <Tile key={t.item.ticker} tile={t} full={full} what={what} />)}
     </div>
   );
 }
@@ -85,7 +102,7 @@ function SectorTiles({ stocks, sectors, height }: { stocks: MapStock[]; sectors:
     const name = sectors[s.ticker];
     groups.set(name, [...(groups.get(name) ?? []), s]);
   }
-  const boxes = treemap([...groups], ([, g]) => g.reduce((sum, s) => sum + s.size, 0), width + 10, height + 8);
+  const boxes = width > 0 ? treemap([...groups], ([, g]) => g.reduce((sum, s) => sum + s.size, 0), width + 10, height + 8) : [];
   return (
     <div ref={ref} className="relative w-full" style={{ height }}>
       {boxes.map((b) => (
@@ -95,7 +112,7 @@ function SectorTiles({ stocks, sectors, height }: { stocks: MapStock[]; sectors:
           </h3>
           <div className="relative">
             {treemap(b.item[1], (s) => s.size, b.w - 10 + GAP, b.h - 8 - LABEL + GAP).map((t) => (
-              <StockTile key={t.item.ticker} tile={t} full={3} what="today" />
+              <LiveTile key={t.item.ticker} tile={t} full={3} what="today" />
             ))}
           </div>
         </section>
@@ -123,36 +140,35 @@ const PHONE_COUNT = 22;
 /** Every tracked stock: bigger company, bigger tile; green up and red down today, live while the market's open. */
 export function MarketMap({ picks }: { picks: Pick[] | null }) {
   const [all, setAll] = useState(false);
-  const live = useLivePrices(picks?.map((p) => p.ticker) ?? []);
+  // Phones show the biggest first; the rest keep streaming, so "Show all" opens up to date.
+  useKeepStreaming(picks?.map((p) => p.ticker) ?? []);
   const sectors = useMemo(
     () => Object.fromEntries((picks ?? []).map((p) => [p.ticker, SECTOR_NAMES[p.sector ?? ""] ?? p.sector ?? "Other"])),
     [picks],
   );
   const stocks: MapStock[] = (picks ?? [])
     .filter((p) => p.marketCap)
-    .map((p) => {
-      const tick = live[p.ticker];
-      return {
-        ticker: p.ticker,
-        name: p.name,
-        // Softened, or the few trillion-dollar companies would crowd out the rest.
-        size: p.marketCap! ** 0.62,
-        change: tick?.marketHours === MarketHours.Regular ? (tick.changePercent ?? p.changePercent) : p.changePercent,
-      };
-    })
+    .map((p) => ({
+      ticker: p.ticker,
+      name: p.name,
+      // Softened, or the few trillion-dollar companies would crowd out the rest.
+      size: p.marketCap! ** 0.62,
+      change: p.changePercent,
+    }))
     .sort((a, b) => b.size - a.size);
 
   return (
     <Card title="Market map" action={<Legend />}>
       {!picks ? (
-        <div className="h-[400px] animate-pulse rounded-lg bg-surface-2 lg:h-[520px]" />
+        // On phones, the margin is the "Show all" button's place.
+        <div className="mb-[34px] h-[400px] animate-pulse rounded-lg bg-surface-2 lg:mb-0 lg:h-[520px]" />
       ) : (
         <>
           <div className="hidden lg:block">
             <SectorTiles stocks={stocks} sectors={sectors} height={520} />
           </div>
           <div className="lg:hidden">
-            <StockTiles stocks={all ? stocks : stocks.slice(0, PHONE_COUNT)} height={all ? 720 : 400} />
+            <StockTiles live stocks={all ? stocks : stocks.slice(0, PHONE_COUNT)} height={all ? 720 : 400} />
             {stocks.length > PHONE_COUNT && (
               <button type="button" onClick={() => setAll(!all)} aria-expanded={all} className="mt-3 w-full text-center text-sm font-medium text-accent">
                 {all ? "Show the biggest" : `Show all ${stocks.length}`}

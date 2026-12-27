@@ -76,11 +76,23 @@ export function normalizeTicker(raw: string): string {
     .replace(/[^A-Z0-9.\-^=]/g, "");
 }
 
-export async function getFundamentals(rawTicker: string): Promise<Fundamentals> {
+/**
+ * Quotes for a list of tickers from one request, asked for only once something
+ * needs one: loading many stocks then takes half as many requests.
+ */
+export function sharedQuotes(rawTickers: string[]) {
+  const tickers = [...new Set(rawTickers.map(normalizeTicker))].filter(Boolean);
+  const load = async () => new Map((await yf.quote(tickers, { return: "array" })).map((q) => [q.symbol, q]));
+  let quotes: ReturnType<typeof load> | undefined;
+  // If the shared request fails, each stock asks for its own.
+  return async (ticker: string) => (await (quotes ??= load()).catch(() => null))?.get(ticker);
+}
+
+export async function getFundamentals(rawTicker: string, quoteFor?: ReturnType<typeof sharedQuotes>): Promise<Fundamentals> {
   const ticker = normalizeTicker(rawTicker);
   return cached(`fund:${ticker}`, 10 * MINUTE, async () => {
     const [q, s] = await Promise.all([
-      yf.quote(ticker),
+      quoteFor ? quoteFor(ticker).then((shared) => shared ?? yf.quote(ticker)) : yf.quote(ticker),
       yf
         .quoteSummary(ticker, {
           modules: ["financialData", "defaultKeyStatistics", "summaryDetail", "assetProfile"],

@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Card, Stat } from "@/components/Card";
 import { Change } from "@/components/Change";
-import { addHolding, getPortfolio, removeHolding, stockHref } from "@/lib/client-data";
+import { addHolding, getPortfolio, held, removeHolding, stockHref } from "@/lib/client-data";
 import { money } from "@/lib/format";
 import type { PortfolioSnapshot as Portfolio } from "@/lib/portfolio";
 
@@ -19,7 +19,7 @@ export default function PortfolioPage() {
 
 function PortfolioView() {
   const params = useSearchParams();
-  const [data, setData] = useState<Portfolio | null>(null);
+  const [data, setData] = useState<Portfolio | null>(held.portfolio);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({ ticker: params.get("add") ?? "", shares: "", price: "" });
   const [saving, setSaving] = useState(false);
