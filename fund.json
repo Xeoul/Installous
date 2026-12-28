@@ -27,7 +27,7 @@
       "shares": 40.82818809059552,
       "costBasis": 204.03196499999999,
       "openedAt": "2026-09-29",
-      "lastPrice": 213.22
+      "lastPrice": 213.21
     },
     {
       "ticker": "MSFT",
@@ -67,7 +67,7 @@
       "shares": 28.48774381908274,
       "costBasis": 286.92339,
       "openedAt": "2026-11-03",
-      "lastPrice": 293.18
+      "lastPrice": 293.21
     },
     {
       "ticker": "LLY",
@@ -75,7 +75,7 @@
       "shares": 6.045694123129844,
       "costBasis": 1410.82506,
       "openedAt": "2026-11-24",
-      "lastPrice": 1346.15
+      "lastPrice": 1346.24
     },
     {
       "ticker": "DIS",
@@ -83,7 +83,7 @@
       "shares": 60.99142638902395,
       "costBasis": 133.13653499999998,
       "openedAt": "2026-12-08",
-      "lastPrice": 135.28
+      "lastPrice": 135.3
     }
   ],
   "lastRebalance": "2026-12-22",
@@ -390,8 +390,8 @@
     },
     {
       "date": "2026-12-28",
-      "equity": 88111.58,
-      "benchmark": 96666.71
+      "equity": 88113.79,
+      "benchmark": 96658.86
     }
   ],
   "trades": [
@@ -576,5 +576,5 @@
       "reason": "New pick: #4 with score 77 (Strong Buy); strongest on momentum 93, value 87"
     }
   ],
-  "updatedAt": "2026-12-28T21:07:05.492Z"
+  "updatedAt": "2026-12-28T22:20:48.539Z"
 }
