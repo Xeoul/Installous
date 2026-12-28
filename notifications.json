@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-28",
+    "at": "2026-12-28 16:06",
+    "short": "15% risk - 1 contract",
+    "title": "Iron condor opened · 15% risk, 1×",
+    "message": "SPX 7315/7345p · 7480/7510c for $235.50 credit (SPX 7411.31).\nExpires Tue, Dec 29 at the close · win up to $235.50, lose up to $2,764.50.",
+    "link": "https://xeoul.github.io/Installous/options/"
+  },
+  {
     "date": "2026-12-24",
     "at": "2026-12-24 16:06",
     "short": "Condor won +$105",
@@ -469,14 +477,6 @@
     "short": "Condor lost −$711",
     "title": "Iron condor lost −$711.48 (−3.38%)",
     "message": "SPX closed 7353.73 on Thu, Nov 5 · 3× 7660/7665p · 7720/7725c.\nAccount $20,323.72 · −$4,676.28 (−18.71%) total.",
-    "link": "https://xeoul.github.io/Installous/options/"
-  },
-  {
-    "date": "2026-11-04",
-    "at": "2026-11-04 16:06",
-    "short": "Level 2 - 3 contracts",
-    "title": "Iron condor opened · level 2 of 3, 3×",
-    "message": "SPX 7660/7665p · 7720/7725c for $789.00 credit (SPX 7693.88).\nExpires Thu, Nov 5 at the close · win up to $789.00, lose up to $711.00.",
     "link": "https://xeoul.github.io/Installous/options/"
   }
 ]

@@ -29,7 +29,22 @@
   "equity": 28442.86,
   "streak": 0,
   "bust": null,
-  "open": null,
+  "open": {
+    "date": "2026-12-28",
+    "expiry": "2026-12-29",
+    "openedAt": "2026-12-28T21:06:00.637Z",
+    "spot": 7411.31,
+    "putLong": 7315,
+    "putShort": 7345,
+    "callShort": 7480,
+    "callLong": 7510,
+    "credit": 2.355,
+    "contracts": 1,
+    "level": 0,
+    "streak": 0,
+    "capped": false,
+    "riskPct": 0.15
+  },
   "trades": [
     {
       "date": "2026-12-23",
@@ -728,8 +743,8 @@
       "equity": 28442.86
     }
   ],
-  "note": "The market isn't open.",
-  "updatedAt": "2026-12-28T17:11:41.127Z",
+  "note": null,
+  "updatedAt": "2026-12-28T21:06:00.637Z",
   "level": 0,
   "settling": null,
   "resimulated": {
