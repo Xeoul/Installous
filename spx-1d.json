@@ -1,1 +1,1 @@
-{"ticker":"^GSPC","range":"1d","intraday":true,"points":[{"t":1798641000000,"close":7397.77978515625},{"t":1798641099000,"close":7398.08984375}],"baseline":7393.4,"sessionStart":1798641000000,"sessionEnd":1798664400000}
+{"ticker":"^GSPC","range":"1d","intraday":true,"points":[{"t":1798641000000,"close":7390.14990234375},{"t":1798641300000,"close":7395.56005859375},{"t":1798641400000,"close":7392.830078125}],"baseline":7393.4,"sessionStart":1798641000000,"sessionEnd":1798664400000}
